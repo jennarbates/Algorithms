@@ -5,6 +5,7 @@
   "description": "The CS 311 Midterm 1 learning guide as one page: ten lessons with hidden answers, simulators for its algorithms, flashcards and a timed practice exam.",
   "scripts": {
     "build": "python3 build.py",
+    "print": "python3 build_print.py",
     "test": "node test.js"
   }
 }

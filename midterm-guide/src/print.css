@@ -1,0 +1,81 @@
+/* The print version, layered over style.css so the drawings keep their classes.
+   Everything has to survive a black-and-white printer: edges differ by weight and
+   dash as well as by colour, and pale fills and faint inks are darkened. */
+@page {
+  size: letter;
+  margin: 0.6in 0.75in 0.7in;
+  @bottom-center { content: counter(page); font: 9pt ui-sans-serif, system-ui, sans-serif; color: #444; }
+  @bottom-left { content: 'CS 311 Midterm 1'; font: 8pt ui-sans-serif, system-ui, sans-serif; color: #777; }
+}
+:root {
+  --bg: #fff; --surface: #fff; --surface-sunk: #f1f1f1; --border: #bbb; --border-strong: #777;
+  --ink: #111; --ink-soft: #333; --ink-faint: #555; --edge: #666;
+  --accent: #1f5a4a; --accent-soft: #d5e5df; --bad: #8f3f18; --live: #8a6508;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+html, body { background: #fff; }
+body { font: 10.5pt/1.42 Georgia, 'Times New Roman', serif; -webkit-font-smoothing: auto; }
+a { color: inherit; text-decoration: none; }
+
+/* --- headings --- */
+.part { break-before: page; }
+.part__eyebrow { font: 600 8.5pt/1.3 ui-sans-serif, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+h1 { font: 650 19pt/1.2 ui-sans-serif, system-ui, sans-serif; letter-spacing: -.01em; margin: 2pt 0 8pt; }
+h2, h3 { font-family: ui-sans-serif, system-ui, sans-serif; line-height: 1.25; break-after: avoid; }
+h2 { font-size: 13pt; font-weight: 650; margin: 13pt 0 4pt; }
+h3 { font-size: 11pt; font-weight: 650; margin: 11pt 0 3pt; }
+
+/* --- text --- */
+.sub { display: block; padding: 0; }
+p { margin: 0 0 5pt; orphans: 2; widows: 2; }
+.sub > p, .sub > ul, .sub > ol { max-width: none; margin: 0 0 5pt; }
+ul, ol { margin: 0 0 5pt; padding-left: 16pt; }
+li { margin-bottom: 2pt; }
+pre { font: 8.8pt/1.35 ui-monospace, Menlo, Consolas, monospace; background: none; color: inherit; border: 1px solid var(--border); border-radius: 3pt; padding: 5pt 7pt; margin: 3pt 0 6pt; white-space: pre-wrap; break-inside: avoid; }
+code { font: inherit; background: none; padding: 0; }
+.callout { background: none; border: 0; border-left: 2pt solid var(--border-strong); border-radius: 0; padding: 0 0 0 8pt; margin: 5pt 0 7pt; font-size: 9.8pt; break-inside: avoid; display: block; }
+.callout p { margin: 0 0 3pt; max-width: none; }
+
+/* --- tables --- */
+.tablewrap { overflow: visible; margin: 3pt 0 7pt; border: 0; border-radius: 0; }
+table { width: 100%; border-collapse: collapse; font-size: 9.3pt; line-height: 1.3; }
+tr { break-inside: avoid; }
+th, td { padding: 3pt 5pt; border: 1px solid var(--border); text-align: left; vertical-align: top; background: none; color: inherit; }
+th { font-family: ui-sans-serif, system-ui, sans-serif; font-weight: 650; }
+
+/* --- questions: no boxes, so they sit like a problem set --- */
+.pq { display: grid; grid-template-columns: 38pt minmax(0, 1fr); margin: 0 0 6pt; break-inside: avoid; }
+.pq__tag, .pa__tag { font: 650 8.8pt/1.6 ui-sans-serif, system-ui, sans-serif; }
+.pq__body p:last-child { margin-bottom: 0; }
+.pq__body pre { margin-top: 3pt; }
+.pa { display: grid; grid-template-columns: 38pt minmax(0, 1fr); margin: 0 0 5pt; font-size: 9.8pt; line-height: 1.38; }
+
+/* --- pictures --- */
+.pic { margin: 6pt 0 8pt; break-inside: avoid; }
+.pic__draw { display: flex; flex-wrap: wrap; gap: 8pt 14pt; justify-content: center; align-items: flex-start; }
+.pic__draw svg { display: block; height: auto; max-width: 100% !important; min-width: 0; margin: 0 auto !important; }
+.pic__panel { max-width: 100%; }
+.pic__label, .pic__note { font: 8.8pt/1.3 ui-sans-serif, system-ui, sans-serif; text-align: center; margin-bottom: 3pt; }
+.pic__note { flex: 1 0 100%; }
+.pic figcaption, .pic__cap { font: italic 9pt/1.3 Georgia, serif; text-align: center; margin-top: 3pt; color: var(--ink-soft); }
+/* Faded edges would vanish on paper; solid edges and light fills need more weight. */
+.g-edge.faint { opacity: 1; }
+.g-sub { fill: var(--ink); paint-order: stroke; stroke: #fff; stroke-width: 3.5px; stroke-linejoin: round; }
+.g-edge.flag { stroke-width: 3.2; stroke-dasharray: 8 4; }
+.g-node rect { fill: #fff; stroke-width: 1.5; }
+.g-node.explored rect, .g-node.placed rect, .g-node.onstack rect { fill: var(--accent-soft); }
+.g-node text, .g-node.frontier text, .g-node.explored text { fill: var(--ink); }
+.g-node.current text, .g-node.side0 text, .g-node.side1 text, .g-node.inS text { fill: #fff; }
+.g-node.current rect { fill: var(--accent); }
+.g-node.source rect, .g-node.frontier rect { fill: #fff; }
+
+/* --- contents --- */
+.front h1 { font-size: 22pt; margin-bottom: 2pt; }
+.front__lead { font: 10pt/1.35 ui-sans-serif, system-ui, sans-serif; color: var(--ink-soft); margin-bottom: 8pt; }
+.toc { font: 9.6pt/1.3 ui-sans-serif, system-ui, sans-serif; margin-bottom: 10pt; }
+.toc th, .toc td { border: 0; border-bottom: 1px solid var(--border); padding: 1.6pt 4pt; }
+.toc .toc__day td { font-weight: 650; border-bottom: 1px solid var(--border-strong); padding-top: 5pt; }
+.toc .num { text-align: right; width: 42pt; font-variant-numeric: tabular-nums; }
+.toc__hours { font-weight: 400; color: var(--ink-soft); }
+.front .sub { font-size: 9.4pt; line-height: 1.32; }
+.front h2 { margin-top: 8pt; }
