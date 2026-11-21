@@ -1,0 +1,766 @@
+{
+  "data": {
+    "P": { "a": ["2", "1", "3"], "b": ["2", "3", "1"], "c": ["2", "1", "3"] },
+    "R": { "1": ["b", "c", "a"], "2": ["c", "a", "b"], "3": ["c", "a", "b"] },
+    "web": "1-2 1-3 2-4 3-4 4-5 5-6 5-7 6-7",
+    "dfsg": "a-b a-d b-c b-e c-e d-e e-f",
+    "dress": "socks>shoes pants>shoes pants>belt shirt>belt shirt>tie tie>jacket belt>jacket",
+    "shows": [{ "id": "A", "s": 1, "f": 3 }, { "id": "B", "s": 2, "f": 5 }, { "id": "C", "s": 4, "f": 6 }, { "id": "D", "s": 6, "f": 7 }, { "id": "E", "s": 5, "f": 8 }, { "id": "F", "s": 7, "f": 9 }, { "id": "G", "s": 8, "f": 10 }],
+    "jobs": [{ "id": "J1", "t": 2, "d": 4 }, { "id": "J2", "t": 3, "d": 5 }, { "id": "J3", "t": 1, "d": 2 }, { "id": "J4", "t": 2, "d": 9 }],
+    "road": "s>a:7 s>b:2 b>a:3 b>c:8 b>d:20 a>c:1 a>d:6 c>d:2",
+    "net": "A-C:1 B-C:2 D-E:3 A-B:4 B-D:5 C-D:8 C-E:9"
+  },
+  "examples": [
+    {
+      "view": "math", "after": "Logarithms",
+      "title": "Simplify logs one rule at a time",
+      "setup": "Simplify log(8n^2), then rewrite log_4 n using base 2.",
+      "steps": [
+        { "do": "Split the product: log(8n^2) = log 8 + log(n^2).", "why": "log(xy) = log x + log y turns multiplying into adding." },
+        { "do": "Work out each piece: log 8 = 3, and log(n^2) = 2 log n.", "why": "2^3 = 8, and an exponent inside a log moves out front." },
+        { "do": "So log(8n^2) = 3 + 2 log n.", "why": "That is Theta(log n): the 3 and the 2 are constants." },
+        { "do": "For the base change: log_4 n = (log n) / 2.", "why": "log_4 4 is 1 and log 4 is 2, so base 4 logs are exactly half of base 2 logs." },
+        { "do": "Test it with n = 64: log_4 64 = 3 and (log 64) / 2 = 6 / 2 = 3.", "why": "Trying one real number is a fast way to catch a wrong rule." }
+      ],
+      "notice": "Changing the base only multiplies by a constant, which is why Big-O never cares about the base.",
+      "check": ["Math.log2(8*25) === 3 + 2*Math.log2(5)", "Math.log(64)/Math.log(4) === Math.log2(64)/2"]
+    },
+    {
+      "view": "math", "after": "Sums you will see",
+      "title": "Use the sum table on sums you have not seen",
+      "setup": "Find 3 + 6 + 9 + ... + 3n, and 1 + 2 + 4 + 8 + 16.",
+      "steps": [
+        { "do": "Pull out the 3: 3 + 6 + ... + 3n = 3(1 + 2 + ... + n).", "why": "Every term has a factor of 3, so it comes out front." },
+        { "do": "Use the table: 3(1 + 2 + ... + n) = 3n(n + 1)/2, which is Theta(n^2).", "why": "The 3 is a constant factor, so the growth is the same as the plain sum." },
+        { "do": "Test n = 4: 3 + 6 + 9 + 12 = 30, and 3 times 4 times 5 / 2 = 30.", "why": "The numbers agree, so the formula is right." },
+        { "do": "For doubling sums: 1 + 2 + 4 + 8 + 16 = 31 = 2^5 - 1.", "why": "The last term is 16 = 2^4, so k = 4 and the formula gives 2^(k + 1) - 1." },
+        { "do": "Read the size: 31 is less than twice the last term, 16.", "why": "In a doubling sum the last term is more than all the others put together, so it sets the growth." }
+      ],
+      "notice": "Before doing algebra, ask: is this a plain sum, a doubling sum, or a multiple of one?",
+      "check": ["3+6+9+12 === 3*4*5/2", "1+2+4+8+16 === 2**5-1"]
+    },
+    {
+      "view": "math", "after": "Proof templates",
+      "title": "Write an induction proof from scratch",
+      "setup": "Claim: 1 + 2 + 4 + ... + 2^k = 2^(k + 1) - 1 for every k >= 0.",
+      "steps": [
+        { "do": "Base case, k = 0. Left side: 1. Right side: 2^1 - 1 = 1. They match.", "why": "Always plug the smallest case into both sides." },
+        { "do": "Hypothesis. Assume the claim for k - 1: 1 + 2 + ... + 2^(k - 1) = 2^k - 1.", "why": "Write exactly what you may assume. It is the claim with k - 1 in place of k." },
+        { "do": "Split the new case: 1 + 2 + ... + 2^k = [1 + 2 + ... + 2^(k - 1)] + 2^k.", "why": "The bracket is the old case, plus one new piece." },
+        { "do": "Use the hypothesis: this equals (2^k - 1) + 2^k = 2 times 2^k - 1 = 2^(k + 1) - 1.", "why": "This is the claim for k, which is what we wanted." },
+        { "do": "Conclude: by induction the claim holds for every k >= 0.", "why": "Graders look for this sentence, so write it." }
+      ],
+      "notice": "Every induction proof in this guide has these same moves: base, hypothesis, split off the new piece, use the hypothesis, conclude.",
+      "check": ["[0,1,2,3,4,5,6].every(k => { let s = 0; for (let i = 0; i <= k; i++) s += 2**i; return s === 2**(k+1)-1; })"]
+    },
+    {
+      "view": "math", "after": "Proof templates",
+      "title": "Break an 'always' claim with one counterexample",
+      "setup": "Claim: n^2 + n + 41 is prime for every n >= 0. It works for n = 0, 1, 2, 3 and many more. Is the claim true?",
+      "steps": [
+        { "do": "Notice that examples can't prove it.", "why": "Many cases working is not a proof. 'Always' needs a proof, or one failure to disprove it." },
+        { "do": "Look for a value that forces a factor. Try n = 40.", "why": "Then n^2 + n = n(n + 1) = 40 times 41, so every term has a factor of 41." },
+        { "do": "Compute: 40^2 + 40 + 41 = 1681 = 41 times 41.", "why": "1681 is not prime." },
+        { "do": "State it: the claim is false, and n = 40 is a counterexample.", "why": "One specific instance is all you need." }
+      ],
+      "notice": "Greedy rules are tested the same way: one instance where a rule fails kills it, and no number of wins saves it.",
+      "check": ["40*40+40+41 === 41*41"]
+    },
+
+    {
+      "view": "lesson-1", "after": "Worked example",
+      "title": "Trace Gale-Shapley while thinking out loud",
+      "setup": "Colleges a: 2 1 3, b: 2 3 1, c: 2 1 3. Students 1: b c a, 2: c a b, 3: c a b. Colleges propose, and the alphabetically first free college always goes next.",
+      "steps": [
+        { "do": "a offers to 2, its first choice. Student 2 is free, so she accepts: (a, 2).", "why": "A free student accepts any offer. She can always trade up later." },
+        { "do": "b offers to 2, its first choice. Student 2 holds a. Her list is c a b, so a is ahead of b. She rejects b.", "why": "Compare the new college with the one she holds. Only an earlier name wins." },
+        { "do": "b offers to 3, its next choice. Student 3 is free: (b, 3).", "why": "b moves one step down its list. It never goes back (F2)." },
+        { "do": "c offers to 2, its first choice. Student 2 holds a, and her list is c a b, so c beats a. She trades up: (c, 2). Now a is free.", "why": "This is the key move: a loses its partner and goes back to making offers." },
+        { "do": "a offers to 1, its next choice. Student 1 is free: (a, 1). Everyone is matched, so stop.", "why": "a already used up student 2, so it continues from where it stopped." }
+      ],
+      "table": { "head": ["Offer", "From", "To", "What happens", "Matches so far"], "rows": [["1", "a", "2", "accepted", "(a, 2)"], ["2", "b", "2", "rejected", "(a, 2)"], ["3", "b", "3", "accepted", "(a, 2), (b, 3)"], ["4", "c", "2", "trades up, a is free", "(c, 2), (b, 3)"], ["5", "a", "1", "accepted", "(a, 1), (b, 3), (c, 2)"]] },
+      "notice": "Result: {(a, 1), (b, 3), (c, 2)} after 5 offers. Student 2 improved from a to c. College a got worse, from its first choice to its second.",
+      "check": ["h.same(C.galeShapley(d.P, d.R).offers.map(o => o.p + o.r + o.result[0]), ['a2a', 'b2r', 'b3a', 'c2t', 'a1a'])", "h.pairs(C.galeShapley(d.P, d.R).matching) === 'a1 b3 c2'"]
+    },
+    {
+      "view": "lesson-1", "after": "Worked example",
+      "title": "Check a matching for unstable pairs, the organized way",
+      "setup": "Same preference lists. Someone hands you M = {(a, 2), (b, 1), (c, 3)}. Is it stable?",
+      "steps": [
+        { "do": "Go college by college. a holds 2, its first choice, so a wants nobody else.", "why": "If one side doesn't want to move, that pair can't be unstable. Skip it." },
+        { "do": "b holds 1, and its list is 2 3 1, so b would like 2 or 3. Check (b, 2): student 2 holds a and her list is c a b. She prefers a. Not unstable.", "why": "Both sides must want the switch. Here only b does." },
+        { "do": "Check (b, 3): student 3 holds c, her first choice. Not unstable.", "why": "Someone holding her first choice never wants to switch." },
+        { "do": "c holds 3, and its list is 2 1 3, so c would like 2 or 1. Check (c, 2): student 2 holds a but ranks c first. Both want it. UNSTABLE.", "why": "c prefers 2 to 3, and 2 prefers c to a. This is exactly the definition." },
+        { "do": "Check (c, 1): student 1 holds b, her first choice. Not unstable.", "why": "Finish the whole list if the question asks for every unstable pair." }
+      ],
+      "notice": "One unstable pair, (c, 2), so M is not stable. You only had to test the students each college prefers to its current one, not every pair.",
+      "check": ["h.same(C.pairTable({a:'2',b:'1',c:'3'}, d.P, d.R).filter(x => x.unstable).map(x => x.p + x.r), ['c2'])"]
+    },
+    {
+      "view": "lesson-1", "after": "Who proposes matters",
+      "title": "Swap who proposes and compare",
+      "setup": "Same lists again, but now the students propose. Students 1: b c a, 2: c a b, 3: c a b. Colleges a: 2 1 3, b: 2 3 1, c: 2 1 3.",
+      "steps": [
+        { "do": "1 offers to b. b is free: (1, b).", "why": "The rules are the same with the roles swapped." },
+        { "do": "2 offers to c. c is free: (2, c).", "why": "Both students so far get their first choice." },
+        { "do": "3 offers to c. c holds 2, and c's list is 2 1 3, so c keeps 2 and rejects 3.", "why": "The receiver compares the new offer with the one it holds." },
+        { "do": "3 offers to a. a is free: (3, a). Done after 4 offers.", "why": "Student 3 moves down her list." },
+        { "do": "Compare: colleges proposing gave {(a, 1), (b, 3), (c, 2)}. Students proposing gave {(a, 3), (b, 1), (c, 2)}.", "why": "Both are stable, so one instance can have two stable matchings." }
+      ],
+      "table": { "head": ["Who", "Colleges propose", "Students propose", "Better for them"], "rows": [["College a", "student 1 (2nd choice)", "student 3 (3rd choice)", "colleges propose"], ["College b", "student 3 (2nd choice)", "student 1 (3rd choice)", "colleges propose"], ["Student 1", "college a (3rd choice)", "college b (1st choice)", "students propose"], ["Student 3", "college b (3rd choice)", "college a (2nd choice)", "students propose"]] },
+      "notice": "Each side does better when it proposes. College c and student 2 end up together both ways.",
+      "check": ["h.pairs(C.galeShapley(d.R, d.P).matching) === '1b 2c 3a'", "C.galeShapley(d.R, d.P).offers.length === 4", "C.pairTable({a:'3',b:'1',c:'2'}, d.P, d.R).filter(x => x.unstable).length === 0", "C.pairTable({a:'1',b:'3',c:'2'}, d.P, d.R).filter(x => x.unstable).length === 0"]
+    },
+    {
+      "view": "lesson-1", "after": "Why O(n^2), and why brute force is hopeless",
+      "title": "Count offers and build the rank table",
+      "setup": "Three colleges all list 1 2 3, and three students all list a b c.",
+      "steps": [
+        { "do": "a offers to 1 and is accepted. That is 1 offer.", "why": "Everyone wants student 1, and a is the college she likes most." },
+        { "do": "b offers to 1 and is rejected, then offers to 2 and is accepted. That is 2 more.", "why": "Student 1 ranks a above b." },
+        { "do": "c offers to 1, then 2, and is rejected twice, then offers to 3 and is accepted. That is 3 more.", "why": "c has to work all the way down its list." },
+        { "do": "Total: 1 + 2 + 3 = 6 offers, within the bound n^2 = 9.", "why": "Every offer is a new (college, student) pair by F2, so there can't be more than n^2." },
+        { "do": "Build one row of the rank table. Student 1's list is a b c, so rank[1][a] = 1, rank[1][b] = 2, rank[1][c] = 3.", "why": "Now 'does she prefer b to c?' is one comparison: is 2 < 3? No scanning." }
+      ],
+      "notice": "The rank table takes O(n^2) to fill once, and then each offer costs O(1). That is the entire reason for the O(n^2) total.",
+      "check": ["C.galeShapley({a:['1','2','3'],b:['1','2','3'],c:['1','2','3']}, {1:['a','b','c'],2:['a','b','c'],3:['a','b','c']}).offers.length === 6"]
+    },
+
+    {
+      "view": "lesson-2", "after": "Worked proof: big-O from the definition",
+      "title": "Prove a big-O bound, line by line",
+      "setup": "Claim: T(n) = 6n^3 + 4n + 9 is O(n^3).",
+      "steps": [
+        { "do": "Name your goal: find numbers c and n0 with T(n) <= c n^3 for all n >= n0.", "why": "That is the definition, so the proof ends when you have named both numbers." },
+        { "do": "Keep the top term: 6n^3 is already a multiple of n^3.", "why": "There is nothing to do to it." },
+        { "do": "Raise 4n: for n >= 1, n <= n^3, so 4n <= 4n^3.", "why": "For an upper bound you may make the right side bigger." },
+        { "do": "Raise 9: for n >= 1, 1 <= n^3, so 9 <= 9n^3.", "why": "A constant is also at most a constant times n^3." },
+        { "do": "Add them: T(n) <= 6n^3 + 4n^3 + 9n^3 = 19n^3. So c = 19 and n0 = 1.", "why": "Add the coefficients to get c." },
+        { "do": "Spot check n = 2: T(2) = 48 + 8 + 9 = 65, and 19 times 8 = 152.", "why": "65 <= 152, so the bound holds." }
+      ],
+      "notice": "c = 19 isn't the only answer. Any valid c and n0 earn full credit, so take the easiest ones.",
+      "check": ["h.holds(n => 6*n**3 + 4*n + 9 <= 19*n**3, 1)", "6*8 + 8 + 9 === 65"]
+    },
+    {
+      "view": "lesson-2", "after": "Worked proof: big-Omega from the definition",
+      "title": "Prove a big-Omega bound, and find n0 by solving",
+      "setup": "Claim: T(n) = n^2 - 6n is Omega(n^2).",
+      "steps": [
+        { "do": "Name your goal: find c and n0 with n^2 - 6n >= c n^2 for all n >= n0.", "why": "The inequality now points the other way, because this is a floor and not a ceiling." },
+        { "do": "Pick c = 1/2.", "why": "c must be below the top coefficient, 1, so that some room is left to absorb the -6n." },
+        { "do": "Solve: n^2 - 6n >= n^2/2 means n^2/2 >= 6n, which means n >= 12.", "why": "Dividing by n is safe because n is positive." },
+        { "do": "State it: c = 1/2 and n0 = 12.", "why": "Always finish by naming both constants." },
+        { "do": "Spot check n = 12: 144 - 72 = 72, and 144/2 = 72. Equal, so it just holds.", "why": "Below 12 it fails: at n = 10, 100 - 60 = 40 is less than 50." }
+      ],
+      "notice": "n0 is the point where the negative term stops mattering. That is why the definition allows small n to fail.",
+      "check": ["h.holds(n => n*n - 6*n >= n*n/2, 12)", "!(100 - 60 >= 50)"]
+    },
+    {
+      "view": "lesson-2", "after": "Worked proof: big-Omega from the definition",
+      "title": "Prove Theta by doing both directions",
+      "setup": "Claim: T(n) = 2n^2 + 10n is Theta(n^2).",
+      "steps": [
+        { "do": "Say the plan: Theta means both O(n^2) and Omega(n^2), so there are two proofs.", "why": "One direction alone doesn't earn Theta." },
+        { "do": "Upper bound: for n >= 1, 10n <= 10n^2, so T(n) <= 12n^2. Use c = 12 and n0 = 1.", "why": "Raise the smaller term to match the top power." },
+        { "do": "Lower bound: 10n is positive, so T(n) >= 2n^2. Use c = 2 and n0 = 1.", "why": "For a lower bound you may throw away positive terms." },
+        { "do": "Conclude: 2n^2 <= T(n) <= 12n^2 for n >= 1, so T(n) is Theta(n^2).", "why": "T(n) is trapped between two multiples of n^2." }
+      ],
+      "notice": "The two constants don't have to match. Each direction gets its own c and n0.",
+      "check": ["h.holds(n => 2*n*n <= 2*n*n + 10*n && 2*n*n + 10*n <= 12*n*n, 1)"]
+    },
+    {
+      "view": "lesson-2", "after": "Proof deep dive: finding c and n0, scratch work vs write-up",
+      "title": "Prove something is NOT big-O",
+      "setup": "Claim: n times sqrt(n) is not O(n).",
+      "steps": [
+        { "do": "Suppose for contradiction there are constants c and n0 with n sqrt(n) <= c n for all n >= n0.", "why": "You can't test every c, so assume one exists and break it." },
+        { "do": "Divide both sides by n: sqrt(n) <= c for all n >= n0.", "why": "n is positive, so the direction of the inequality stays the same." },
+        { "do": "Spot the problem: the left side grows forever and the right side is a fixed number.", "why": "This is the shape you are always aiming for." },
+        { "do": "Pick n = max(n0, c^2 + 1). It is at least n0, and sqrt(n) >= sqrt(c^2 + 1) > c.", "why": "Using max makes n satisfy both needs at once." },
+        { "do": "That contradicts step 2, so no such c and n0 exist.", "why": "Say what broke." }
+      ],
+      "notice": "The recipe: assume the constants exist, simplify to 'something growing <= a constant', then choose n large enough to break it.",
+      "check": ["[0.5, 1, 3, 10, 100].every(c => Math.sqrt(c*c + 1) > c)"]
+    },
+    {
+      "view": "lesson-2", "after": "Worked comparison: n (log n)^3 vs n^(4/3)",
+      "title": "Compare two functions, then find where the winner takes over",
+      "setup": "Which grows faster, (log n)^2 or sqrt(n)?",
+      "steps": [
+        { "do": "Make it simpler: take the square root of both. Now compare log n with n^(1/4).", "why": "Doing the same growing operation to both sides keeps the comparison fair." },
+        { "do": "Use the hierarchy: log n is O(n^d) for every d > 0, including d = 1/4.", "why": "Logs lose to every positive power." },
+        { "do": "So (log n)^2 is O(sqrt(n)), and sqrt(n) grows faster.", "why": "Undo the square root on both sides." },
+        { "do": "Test real sizes, using powers of 2 so the logs come out whole.", "why": "This shows why the proof needs n0." }
+      ],
+      "table": { "head": ["n", "(log n)^2", "sqrt(n)", "Bigger"], "rows": [["2^10", "100", "32", "(log n)^2"], ["2^16", "256", "256", "tie"], ["2^20", "400", "1024", "sqrt(n)"]] },
+      "notice": "The eventual winner can lose for a long time. Big-O only cares about what happens past n0.",
+      "check": ["(10**2 === 100) && (2**5 === 32) && (16**2 === 256) && (2**8 === 256) && (20**2 === 400) && (2**10 === 1024)"]
+    },
+    {
+      "view": "lesson-2", "after": "Counting loops",
+      "title": "Count four kinds of loop",
+      "setup": "Find the tight bound for each piece of code. For each one, write down the counts for a small n before generalizing.",
+      "steps": [
+        { "do": "One loop after another: for i = 1 to n: for j = 1 to n: body. Then for k = 1 to n: body. Count: n^2 + n, which is Theta(n^2).", "why": "Loops in a row add, and the larger term wins. Only loops inside each other multiply." },
+        { "do": "A halving loop around a full loop: i = n; while i > 1: (for j = 1 to n: body); i = i / 2. With n = 16, i takes the values 16, 8, 4, 2, which is 4 passes of 16 each, so 64. In general: n log n.", "why": "The inner loop doesn't depend on i, so it is the same cost every pass. Halving gives log n passes." },
+        { "do": "A shrinking inner loop: i = n; while i > 1: (for j = 1 to i: body); i = i / 2. With n = 16: 16 + 8 + 4 + 2 = 30. In general: under 2n, so Theta(n).", "why": "Now the inner loop depends on i, so you must add. It is a halving sum, not a product." },
+        { "do": "Three levels: for i = 1 to n: for j = 1 to i: for k = 1 to 3: body. With n = 4: 3(1 + 2 + 3 + 4) = 30. In general: 3n(n + 1)/2, which is Theta(n^2).", "why": "k has a fixed length, so it is only a constant factor. It doesn't add a power of n." }
+      ],
+      "notice": "The second and third loops look almost the same but give n log n and Theta(n). The question to ask is always: does the inner loop's length depend on the outer variable?",
+      "check": [
+        "(() => { let c = 0; const n = 16; for (let i = n; i > 1; i = Math.floor(i/2)) for (let j = 1; j <= n; j++) c++; return c; })() === 64",
+        "(() => { let c = 0; const n = 16; for (let i = n; i > 1; i = Math.floor(i/2)) for (let j = 1; j <= i; j++) c++; return c; })() === 30",
+        "(() => { let c = 0; const n = 4; for (let i = 1; i <= n; i++) for (let j = 1; j <= i; j++) for (let k = 1; k <= 3; k++) c++; return c; })() === 30"
+      ]
+    },
+
+    {
+      "view": "lesson-3", "after": "How to sketch a graph from an edge list (fast)",
+      "title": "Sketch a new graph, step by step",
+      "setup": "Edges: 1-2, 1-3, 2-4, 3-4, 4-5, 5-6, 5-7, 6-7. So n = 7 and m = 8.",
+      "pic": { "kind": "tree", "edges": "1-2 1-3 2-4 3-4 4-5 5-6 5-7 6-7", "start": "1", "mode": "bfs", "caption": "The finished sketch, drawn in rows from node 1" },
+      "steps": [
+        { "do": "Tally degrees: 1 has 2, 2 has 2, 3 has 2, 4 has 3, 5 has 3, 6 has 2, 7 has 2.", "why": "One mark per endpoint. It takes a few seconds and catches misread edges." },
+        { "do": "Check the tally: 2 + 2 + 2 + 3 + 3 + 2 + 2 = 16 = 2 times 8.", "why": "Every edge has two ends, so the total must be 2m." },
+        { "do": "Row 0 is node 1. Row 1 is its neighbors, 2 and 3.", "why": "Start from the node the question names." },
+        { "do": "Row 2: 2 adds 4. 3 adds nothing, since 4 is already drawn. Row 3: 4 adds 5. Row 4: 5 adds 6 and 7.", "why": "Put each new node under the node that found it. That prevents crossings." },
+        { "do": "First pass: draw the parent-to-child edges 1-2, 1-3, 2-4, 4-5, 5-6, 5-7.", "why": "That is 6 edges, which is n - 1, so it is a tree." },
+        { "do": "Second pass: draw the 2 leftovers, 3-4 and 6-7. Then count 6 + 2 = 8 = m.", "why": "Ticks must equal m, so you know nothing was missed." },
+        { "do": "Name the shapes: a square 1-2-4-3, a triangle 5-6-7, and a single edge 4-5 joining them.", "why": "Most exam questions are really about these shapes." }
+      ],
+      "notice": "From the picture alone: deleting 4-5 disconnects the graph, and the triangle means it isn't bipartite.",
+      "check": ["C.graph(d.web).edges.length === 8", "C.bfs(C.graph(d.web), '1').tree.length === 6", "C.analyze(C.graph(d.web), '1').bridges.includes('4-5')", "C.analyze(C.graph(d.web), '1').bipartite.bipartite === false"]
+    },
+    {
+      "view": "lesson-3", "after": "BFS layers",
+      "title": "Run BFS with a queue, one line at a time",
+      "setup": "Same graph, BFS from 1. Neighbors are looked at in increasing order.",
+      "table": { "head": ["Explore", "Its neighbors", "New nodes found", "Queue afterward"], "rows": [["start", "", "1", "1"], ["1", "2, 3", "2, 3", "2, 3"], ["2", "1, 4", "4", "3, 4"], ["3", "1, 4", "none", "4"], ["4", "2, 3, 5", "5", "5"], ["5", "4, 6, 7", "6, 7", "6, 7"], ["6", "5, 7", "none", "7"], ["7", "5, 6", "none", "empty"]] },
+      "steps": [
+        { "do": "Read each row left to right: take the front of the queue, list its neighbors, cross off any already found, and add the rest to the back.", "why": "Already-found nodes are never added again, so each node enters the queue once." },
+        { "do": "Group the nodes by when they were found: L0 = {1}, L1 = {2, 3}, L2 = {4}, L3 = {5}, L4 = {6, 7}.", "why": "A node's layer is one more than the layer of the node that found it." },
+        { "do": "Read off a distance: 7 is in L4, so the distance from 1 to 7 is 4.", "why": "Layer number equals distance. That is the key fact." }
+      ],
+      "notice": "When node 3 is explored it finds nothing new, because 2 already found 4. Which node claims a node depends on order, but the layers do not.",
+      "check": ["h.same(C.bfs(C.graph(d.web), '1').layers, [['1'], ['2', '3'], ['4'], ['5'], ['6', '7']])"]
+    },
+    {
+      "view": "lesson-3", "after": "BFS trees",
+      "title": "Same graph, new start: the layers change, the rule does not",
+      "setup": "Run BFS on the same graph from node 5 instead.",
+      "pic": { "kind": "tree", "edges": "1-2 1-3 2-4 3-4 4-5 5-6 5-7 6-7", "start": "5", "mode": "bfs", "caption": "BFS from 5: solid edges are the tree, dashed edges are non-tree" },
+      "steps": [
+        { "do": "L0 = {5}. L1 = {4, 6, 7}, its neighbors.", "why": "Everything one edge away from 5." },
+        { "do": "L2 = {2, 3}: 4 finds both. 6 and 7 find nothing new.", "why": "6 and 7 only touch 5 and each other." },
+        { "do": "L3 = {1}: 2 finds it. 3 sees it already found.", "why": "Node 1 is three edges from 5." },
+        { "do": "Tree edges: 5-4, 5-6, 5-7, 4-2, 4-3, 2-1. Non-tree edges: 6-7 and 3-1.", "why": "6 tree edges + 2 non-tree edges = 8 = m." },
+        { "do": "Check the layer rule. 6-7 joins L1 to L1, a difference of 0. 3-1 joins L2 to L3, a difference of 1.", "why": "Every edge joins layers that differ by at most 1. It never skips a layer." }
+      ],
+      "notice": "Layers depend on the start node, but the 'differ by at most 1' rule holds for every start and every edge.",
+      "check": ["h.same(C.bfs(C.graph(d.web), '5').layers, [['5'], ['4', '6', '7'], ['2', '3'], ['1']])", "h.same(C.bfs(C.graph(d.web), '5').tree.map(e => e.join('-')), ['5-4', '5-6', '5-7', '4-2', '4-3', '2-1'])"]
+    },
+    {
+      "view": "lesson-3", "after": "Vocabulary to state exactly",
+      "title": "Sort walks into path, simple path and cycle",
+      "setup": "Use the graph with edges 1-2, 1-3, 2-4, 3-4, 4-5, 5-6, 5-7, 6-7. Classify each sequence.",
+      "table": { "head": ["Sequence", "Path?", "Simple?", "Cycle?", "Why"], "rows": [["1, 2, 4", "yes", "yes", "no", "1-2 and 2-4 are edges, and nothing repeats"], ["1, 2, 4, 2", "yes", "no", "no", "edges exist, but 2 repeats"], ["1, 4", "no", "no", "no", "1-4 is not an edge"], ["5, 6, 7, 5", "yes", "no", "yes", "starts and ends at 5, with 3 distinct nodes"], ["1, 2, 1", "yes", "no", "no", "only 2 distinct nodes, so k > 3 fails"]] },
+      "steps": [
+        { "do": "First test: is every consecutive pair an edge? If not, stop. It isn't a path.", "why": "Being a path is the requirement for everything else." },
+        { "do": "Second test: does any node repeat? If so, it isn't simple.", "why": "A simple path has all vertices distinct." },
+        { "do": "Third test: does it end where it started, with the first k - 1 nodes distinct and k > 3?", "why": "The k > 3 part rules out going along an edge and straight back." }
+      ],
+      "notice": "A cycle is not a 'simple path' under the guide's definition, because its first and last node are the same.",
+      "check": ["C.graph(d.web).adj['5'].includes('6') && C.graph(d.web).adj['6'].includes('7') && C.graph(d.web).adj['7'].includes('5')", "!C.graph(d.web).adj['1'].includes('4')"]
+    },
+
+    {
+      "view": "lesson-4", "after": "Adjacency lists (the data structure behind every O(m + n) bound)",
+      "title": "Build adjacency lists and read off the costs",
+      "setup": "Edges: a-b, a-d, b-c, b-e, c-e, d-e, e-f. So n = 6 and m = 7.",
+      "table": { "head": ["Node", "List", "Length (degree)"], "rows": [["a", "b, d", "2"], ["b", "a, c, e", "3"], ["c", "b, e", "2"], ["d", "a, e", "2"], ["e", "b, c, d, f", "4"], ["f", "e", "1"]] },
+      "steps": [
+        { "do": "For each edge, write each end into the other's list.", "why": "An undirected edge is stored twice, once at each end." },
+        { "do": "Add the lengths: 2 + 3 + 2 + 2 + 4 + 1 = 14 = 2 times 7.", "why": "That is the handshake identity, and it is a useful check." },
+        { "do": "Is e-f an edge? Scan e's list, up to 4 entries, or f's list, 1 entry.", "why": "The cost is O(degree), so scanning the shorter list is cheaper." },
+        { "do": "Visit all neighbors of all nodes: 14 steps in total, not 6 times 6 = 36.", "why": "This is why it costs Theta(m + n), not Theta(n^2)." }
+      ],
+      "notice": "Every time you see 'for each neighbor of each node', the total work is 2m.",
+      "check": ["h.same(C.graph(d.dfsg).adj['e'], ['b', 'c', 'd', 'f'])", "Object.values(C.graph(d.dfsg).adj).reduce((s, l) => s + l.length, 0) === 14"]
+    },
+    {
+      "view": "lesson-4", "after": "Worked example (an 8-node, 11-edge graph)",
+      "title": "Run DFS while keeping the call stack on paper",
+      "setup": "Same graph, DFS from a, with neighbors in alphabetical order.",
+      "pic": { "kind": "tree", "edges": "a-b a-d b-c b-e c-e d-e e-f", "start": "a", "mode": "dfs", "caption": "DFS tree from a, drawn by depth, with non-tree edges dashed" },
+      "table": { "head": ["Running", "Looks at", "What happens", "Call stack afterward"], "rows": [["DFS(a)", "b", "new, so recurse", "a b"], ["DFS(b)", "a, c", "a is explored; c is new, so recurse", "a b c"], ["DFS(c)", "b, e", "b is explored; e is new, so recurse", "a b c e"], ["DFS(e)", "b, c, d", "b and c are explored; d is new, so recurse", "a b c e d"], ["DFS(d)", "a, e", "both explored, so return", "a b c e"], ["DFS(e)", "f", "new, so recurse", "a b c e f"], ["DFS(f)", "e", "explored, so return", "a b c e"], ["DFS(e)", "nothing left", "return", "a b c"], ["DFS(c)", "nothing left", "return", "a b"], ["DFS(b)", "e", "explored, so return", "a"], ["DFS(a)", "d", "explored, so return", "empty"]] },
+      "steps": [
+        { "do": "Order explored: a, b, c, e, d, f.", "why": "Write a node down the first time its call starts." },
+        { "do": "Tree edges: a-b, b-c, c-e, e-d, e-f.", "why": "Each one is the edge that made a recursive call. That is 5 = n - 1." },
+        { "do": "Non-tree edges: a-d and b-e.", "why": "That is 5 + 2 = 7 = m, so nothing is missing." },
+        { "do": "Check the ancestor rule. d hangs under a, b, c, e, so a is an ancestor of d. e hangs under b, so b is an ancestor of e.", "why": "Every DFS non-tree edge runs straight up a branch." }
+      ],
+      "notice": "When DFS(e) finished looking at d, it picked up exactly where it had paused, at f. Backtracking is just the paused call resuming.",
+      "check": ["h.same(C.dfs(C.graph(d.dfsg), 'a').order, ['a', 'b', 'c', 'e', 'd', 'f'])", "h.same(C.dfs(C.graph(d.dfsg), 'a').tree.map(e => e.join('-')), ['a-b', 'b-c', 'c-e', 'e-d', 'e-f'])"]
+    },
+    {
+      "view": "lesson-4", "after": "Generic traversal: one algorithm, two data structures",
+      "title": "Run the same traversal twice: with a queue, then a stack",
+      "setup": "Same graph, Traverse(a), adding neighbors to A in alphabetical order. A node can sit in A several times. If it is already explored when you take it, skip it.",
+      "steps": [
+        { "do": "Queue. Take a and add b, d. Take b and add a, c, e. Take d and add a, e. Skip a. Take c and add b, e. Take e and add b, c, d, f. Then skip the repeats until f, which you explore.", "why": "A queue takes the oldest entry first, so nearby nodes go first." },
+        { "do": "Queue order: a, b, d, c, e, f. Those are BFS layers: a, then b and d, then c and e, then f.", "why": "This is BFS." },
+        { "do": "Stack. Take a and add b, d. Take d, the newest, and add a, e. Take e and add b, c, d, f. Take f and add e. Skip e and d. Take c and add b, e. Skip e. Take b and add a, c, e. Everything left is a repeat, so skip it.", "why": "A stack takes the newest entry first, so it chases the latest discovery." },
+        { "do": "Stack order: a, d, e, f, c, b.", "why": "This goes deep, but it differs from recursive DFS's a, b, c, e, d, f." }
+      ],
+      "notice": "Why they differ: the stack takes the last neighbor added first, so it visits neighbors in reverse. Both search deep, explore the same nodes and take O(m + n).",
+      "check": ["h.same(C.generic(C.graph(d.dfsg), 'a', 'queue').order, ['a', 'b', 'd', 'c', 'e', 'f'])", "h.same(C.generic(C.graph(d.dfsg), 'a', 'stack').order, ['a', 'd', 'e', 'f', 'c', 'b'])"]
+    },
+    {
+      "view": "lesson-4", "after": "All connected components",
+      "title": "Find every component",
+      "setup": "Nodes 1 to 7. Edges: 1-5, 5-3, 2-4.",
+      "steps": [
+        { "do": "Node 1 is unexplored, so start there. Traverse reaches 1, 5, 3. That is the component {1, 3, 5}.", "why": "One traversal finds exactly everything connected to its start." },
+        { "do": "Node 2 is the next unexplored. Traverse reaches 2, 4. That is the component {2, 4}.", "why": "Scan the nodes in order. 2 is the first one no traversal has reached yet." },
+        { "do": "Node 6 is the next unexplored. Traverse reaches only 6. That is the component {6}.", "why": "A node with no edges is its own component." },
+        { "do": "Node 7 is the last. That is the component {7}. So there are 4 components.", "why": "Check that every node is in exactly one: 3 + 2 + 1 + 1 = 7." },
+        { "do": "Cost: each traversal pays for its own part only. Together: O(m + n).", "why": "Nothing is explored twice, so running many traversals doesn't multiply the cost." }
+      ],
+      "notice": "This is why the bound keeps the n: here m = 3, but you still have to visit all 7 nodes.",
+      "check": ["C.bfs(C.graph('1-5 5-3 2-4', {nodes:['1','2','3','4','5','6','7']}), '1').order.slice().sort().join() === '1,3,5'", "C.bfs(C.graph('1-5 5-3 2-4', {nodes:['1','2','3','4','5','6','7']}), '2').order.slice().sort().join() === '2,4'"]
+    },
+
+    {
+      "view": "lesson-5", "after": "Bipartite graphs",
+      "title": "A graph that IS bipartite",
+      "setup": "Edges: 1-2, 2-3, 3-4, 4-5, 5-6, 6-1, 1-4. Run the BFS test from 1.",
+      "pic": { "kind": "tree", "edges": "1-2 2-3 3-4 4-5 5-6 6-1 1-4", "start": "1", "mode": "bfs", "caption": "Every edge joins two neighboring layers, and none stays inside a layer" },
+      "steps": [
+        { "do": "Layers: L0 = {1}. L1 = {2, 4, 6}. L2 = {3, 5}: 2 finds 3, 4 finds 5.", "why": "Run plain BFS first. The test only looks at the layers afterward." },
+        { "do": "Check every edge. 1-2, 1-4 and 1-6 join L0 and L1. 2-3, 3-4, 4-5 and 5-6 join L1 and L2.", "why": "You are looking for an edge with both ends in one layer." },
+        { "do": "None found, so it is bipartite.", "why": "Every edge joins neighboring layers, so one end is even and the other is odd." },
+        { "do": "X = even layers = {1, 3, 5}. Y = odd layers = {2, 4, 6}.", "why": "Write both sets. Questions usually ask for them." },
+        { "do": "Confirm by reading the edge list: each edge has one end in X and one in Y.", "why": "A quick final check." }
+      ],
+      "notice": "The 6-cycle plus the edge 1-4 makes two 4-cycles: 1, 2, 3, 4 and 1, 4, 5, 6. All cycles here are even, which agrees with the theorem.",
+      "check": ["(() => { const b = C.bipartite(C.graph('1-2 2-3 3-4 4-5 5-6 6-1 1-4'), '1'); return b.bipartite && b.X.join() === '1,3,5' && b.Y.join() === '2,4,6'; })()"]
+    },
+    {
+      "view": "lesson-5", "after": "Bipartite graphs",
+      "title": "Two graphs that are NOT bipartite, and the odd cycle each one hides",
+      "setup": "Graph one: a-b, a-c, b-d, c-e, d-e, d-f, e-f. Graph two: a-b, b-c, b-d, c-d. Run the test from a on both.",
+      "pic": { "kind": "tree", "edges": "a-b a-c b-d c-e d-e d-f e-f", "start": "a", "mode": "bfs", "caption": "Graph one: edge d-e stays inside layer 2" },
+      "steps": [
+        { "do": "Graph one layers: L0 = {a}, L1 = {b, c}, L2 = {d, e}, L3 = {f}. Edge d-e has both ends in L2, so it is flagged.", "why": "One same-layer edge is enough to answer 'not bipartite'." },
+        { "do": "Find the least common ancestor. d's parent is b and e's parent is c. Both of those have parent a. So z = a, in layer i = 0, and j = 2.", "why": "Walk both ends upward together until they meet." },
+        { "do": "Build the cycle: a, b, d, e, c, a. Its length is 2(j - i) + 1 = 2(2 - 0) + 1 = 5.", "why": "Two equal walks down, plus one edge across, always gives an odd number." },
+        { "do": "Graph two layers: L0 = {a}, L1 = {b}, L2 = {c, d}. Edge c-d is flagged.", "why": "Same test, new graph." },
+        { "do": "Here both c and d have parent b, so z = b, with i = 1 and j = 2. The cycle b, c, d, b has length 2(2 - 1) + 1 = 3.", "why": "The ancestor doesn't have to be the root. Node a isn't on this cycle at all." }
+      ],
+      "notice": "Always use the ancestor's own layer for i. Assuming i = 0 is a common mistake that gives the wrong length.",
+      "check": ["(() => { const b = C.bipartite(C.graph('a-b a-c b-d c-e d-e d-f e-f'), 'a'); return !b.bipartite && b.flagged.join() === 'd,e' && b.lca === 'a' && b.cycle.length - 1 === 5; })()", "(() => { const b = C.bipartite(C.graph('a-b b-c b-d c-d'), 'a'); return !b.bipartite && b.flagged.join() === 'c,d' && b.lca === 'b' && b.cycle.length - 1 === 3; })()"]
+    },
+    {
+      "view": "lesson-5", "after": "DAGs and topological order",
+      "title": "Topological sort with counts: getting dressed",
+      "setup": "Edges: socks to shoes, pants to shoes, pants to belt, shirt to belt, shirt to tie, tie to jacket, belt to jacket. An edge u to v means u must go on before v. When several are available, take the first alphabetically.",
+      "pic": { "kind": "line", "edges": "socks>shoes pants>shoes pants>belt shirt>belt shirt>tie tie>jacket belt>jacket", "order": ["pants", "shirt", "belt", "socks", "shoes", "tie", "jacket"], "caption": "Placed left to right in the order we find: every arrow points forward" },
+      "table": { "head": ["Sources available", "Take", "Counts that drop", "New sources"], "rows": [["pants, shirt, socks", "pants", "shoes 2 to 1, belt 2 to 1", "none"], ["shirt, socks", "shirt", "belt 1 to 0, tie 1 to 0", "belt, tie"], ["belt, socks, tie", "belt", "jacket 2 to 1", "none"], ["socks, tie", "socks", "shoes 1 to 0", "shoes"], ["shoes, tie", "shoes", "none", "none"], ["tie", "tie", "jacket 1 to 0", "jacket"], ["jacket", "jacket", "none", "none"]] },
+      "steps": [
+        { "do": "Count incoming edges: belt 2, jacket 2, pants 0, shirt 0, shoes 2, socks 0, tie 1.", "why": "One scan of the edges, O(m + n). The nodes with count 0 are the starting sources." },
+        { "do": "Work down the table. Taking a node subtracts 1 from everything it points to, and a count reaching 0 makes a new source.", "why": "Each edge is subtracted once and each node is placed once. That is why it is O(m + n)." },
+        { "do": "Order: pants, shirt, belt, socks, shoes, tie, jacket.", "why": "All 7 nodes are placed, so the graph has no cycle." },
+        { "do": "Check two edges: socks comes before shoes, and tie comes before jacket.", "why": "Every edge must point forward." }
+      ],
+      "notice": "There are many valid orderings. A question that says 'take the first alphabetically' wants this exact one.",
+      "check": ["h.same(C.topoAuto(C.graph(d.dress, {directed:true})).order, ['pants', 'shirt', 'belt', 'socks', 'shoes', 'tie', 'jacket'])"]
+    },
+    {
+      "view": "lesson-5", "after": "DAGs and topological order",
+      "title": "Watch topological sort get stuck on a cycle",
+      "setup": "Add one silly edge to the dressing graph: jacket to shirt, as if the jacket had to go on before the shirt.",
+      "steps": [
+        { "do": "Sources are now pants and socks. shirt has a count of 1.", "why": "The new edge points into shirt." },
+        { "do": "Take pants, then socks, then shoes (its count has reached 0).", "why": "These three don't depend on the cycle." },
+        { "do": "Remaining: belt, jacket, shirt, tie. Their counts are belt 1, jacket 2, shirt 1, tie 1. No source exists. Stuck.", "why": "Nodes remain, but all of them have an incoming edge." },
+        { "do": "Name the cycle: walk backward from shirt to jacket to tie to shirt. So shirt, tie, jacket, shirt is a directed cycle.", "why": "Walking backward among remaining nodes must repeat a node, because every one has an incoming edge." }
+      ],
+      "notice": "Getting stuck is itself a proof that the graph isn't a DAG. An exam answer should name the actual cycle.",
+      "check": ["(() => { const t = C.topoAuto(C.graph(d.dress + ' jacket>shirt', {directed:true})); return t.stuck && t.order.join() === 'pants,socks,shoes'; })()"]
+    },
+    {
+      "view": "lesson-5", "after": "Directed graphs",
+      "title": "Who can I reach, and who can reach me?",
+      "setup": "Think about getting dressed, where an edge u to v means u goes on before v. Edges: socks to shoes, pants to shoes, pants to belt, shirt to belt, shirt to tie, tie to jacket, belt to jacket.",
+      "steps": [
+        { "do": "What can pants reach? Follow arrows forward: shoes, belt, then belt reaches jacket. Answer: shoes, belt, jacket.", "why": "Forward BFS or DFS from pants." },
+        { "do": "What can reach jacket? Follow arrows backward: tie and belt, then tie's source shirt, then belt's sources pants and shirt. Answer: tie, belt, shirt, pants.", "why": "Backward search needs incoming-edge lists, so you keep both kinds." },
+        { "do": "Can socks reach jacket? socks only points to shoes, and shoes points to nothing. No.", "why": "Reachability is one-way in a directed graph." }
+      ],
+      "notice": "Reachability answers 'must u come before w?': yes exactly when there is a directed path from u to w.",
+      "check": ["C.bfs(C.graph(d.dress, {directed:true}), 'pants').order.slice().sort().join() === 'belt,jacket,pants,shoes'", "C.bfs(C.graph('shoes>socks shoes>pants belt>pants belt>shirt tie>shirt jacket>tie jacket>belt', {directed:true}), 'jacket').order.slice().sort().join() === 'belt,jacket,pants,shirt,tie'"]
+    },
+
+    {
+      "view": "lesson-6", "after": "Which rule? Try to break each one",
+      "title": "Break a greedy rule yourself",
+      "setup": "Test two rules with new numbers. First: earliest start on [0, 9], [1, 3], [4, 6], [7, 8]. Second: shortest length on [0, 4], [3, 5], [4, 8].",
+      "steps": [
+        { "do": "Earliest start takes [0, 9] first, since it starts at 0.", "why": "The rule only looks at start times, not at how long a show runs." },
+        { "do": "Everything else overlaps [0, 9], so the rule ends with 1 show.", "why": "One long show blocks the rest." },
+        { "do": "But [1, 3], [4, 6], [7, 8] are compatible: 3 shows. So the rule fails.", "why": "Show one instance and a better answer. That is the whole disproof." },
+        { "do": "Shortest length takes [3, 5], which has length 2. The others have length 4.", "why": "It looks like a cheap choice." },
+        { "do": "[0, 4] and [4, 8] both overlap [3, 5], so the rule ends with 1 show. But [0, 4] and [4, 8] are compatible, so 2 are possible.", "why": "A short show in the wrong place can block two good ones." }
+      ],
+      "notice": "Shape to remember: one long show covering many short ones breaks earliest start, and one short show straddling two long ones breaks shortest length.",
+      "check": [
+        "C.intervalRun([{id:'a',s:0,f:9},{id:'b',s:1,f:3},{id:'c',s:4,f:6},{id:'d',s:7,f:8}], 'start').taken.length === 1",
+        "C.intervalRun([{id:'a',s:0,f:9},{id:'b',s:1,f:3},{id:'c',s:4,f:6},{id:'d',s:7,f:8}], 'finish').taken.length === 3",
+        "C.intervalRun([{id:'a',s:0,f:4},{id:'b',s:3,f:5},{id:'c',s:4,f:8}], 'shortest').taken.length === 1",
+        "C.intervalRun([{id:'a',s:0,f:4},{id:'b',s:3,f:5},{id:'c',s:4,f:8}], 'finish').taken.length === 2"
+      ]
+    },
+    {
+      "view": "lesson-6", "after": "Worked example",
+      "title": "Run earliest finish with the end variable",
+      "setup": "Shows: A [1, 3], B [2, 5], C [4, 6], D [6, 7], E [5, 8], F [7, 9], G [8, 10]. They are already sorted by finish time.",
+      "table": { "head": ["Show", "Start", "Finish", "end before", "Start >= end?", "Decision", "end after"], "rows": [["A", "1", "3", "0", "yes", "take", "3"], ["B", "2", "5", "3", "no", "skip", "3"], ["C", "4", "6", "3", "yes", "take", "6"], ["D", "6", "7", "6", "yes", "take", "7"], ["E", "5", "8", "7", "no", "skip", "7"], ["F", "7", "9", "7", "yes", "take", "9"], ["G", "8", "10", "9", "no", "skip", "9"]] },
+      "steps": [
+        { "do": "Set end = 0. For each show in order, ask one question: does it start at or after end?", "why": "end is the finish of the last show you chose, so this checks against everything chosen." },
+        { "do": "If yes, take it and set end to its finish. If no, skip it.", "why": "Sorted order means you never have to look back." },
+        { "do": "Result: {A, C, D, F}, 4 shows.", "why": "D starts at exactly 6, when C ends. That counts as compatible." }
+      ],
+      "notice": "The loop does one comparison per show, O(n). Sorting first costs Theta(n log n), and that sets the total.",
+      "check": ["C.intervalRun(d.shows, 'finish').taken.join() === 'A,C,D,F'"]
+    },
+    {
+      "view": "lesson-6", "after": "Proof: greedy stays ahead",
+      "title": "Run the stays-ahead proof on your new example",
+      "setup": "Greedy picked A [1, 3], C [4, 6], D [6, 7], F [7, 9]. Another solution with 4 shows is O = A [1, 3], C [4, 6], D [6, 7], G [8, 10].",
+      "table": { "head": ["r", "Greedy pick", "Finish", "Optimal pick", "Finish", "Greedy no later?"], "rows": [["1", "A", "3", "A", "3", "yes"], ["2", "C", "6", "C", "6", "yes"], ["3", "D", "7", "D", "7", "yes"], ["4", "F", "9", "G", "10", "yes"]] },
+      "steps": [
+        { "do": "Base case, r = 1: greedy's first pick has the earliest finish of all shows, so 3 <= 3.", "why": "Greedy literally picks the smallest finish." },
+        { "do": "Now the step for r = 4. Hypothesis: f(i3) = 7 <= f(j3) = 7.", "why": "You may assume the claim for r - 1." },
+        { "do": "O is compatible, so s(j4) = 8 >= f(j3) = 7. Chain them: s(j4) = 8 >= 7 = f(i3).", "why": "G starts after everything greedy has chosen so far finishes." },
+        { "do": "So G was available when greedy chose. Greedy took F, the available show that finishes earliest, so 9 <= 10.", "why": "Greedy's finish can't be later than one of its available options." },
+        { "do": "Finish: if O had a fifth show, it would start at or after 10. Greedy, ending at 9, would have taken it too. It didn't, so k = m.", "why": "Being ahead means greedy can't run out of shows early." }
+      ],
+      "notice": "If you freeze on the exam, make a small table like this, and read off what each line of the proof has to say.",
+      "check": ["C.overlap({s:7,f:9},{s:8,f:10}) === true", "C.intervalRun(d.shows, 'finish').taken.length === 4", "!C.overlap({s:6,f:7},{s:8,f:10})"]
+    },
+
+    {
+      "view": "lesson-7", "after": "Worked example (four assignments)",
+      "title": "Compute lateness and test three orders",
+      "setup": "Jobs: J1 (length 2, deadline 4), J2 (length 3, deadline 5), J3 (length 1, deadline 2), J4 (length 2, deadline 9).",
+      "table": { "head": ["Order", "Finish times", "Lateness of each", "L (max)"], "rows": [["EDF: J3, J1, J2, J4", "1, 3, 6, 8", "0, 0, 1, 0", "1"], ["Shortest first: J3, J1, J4, J2", "1, 3, 5, 8", "0, 0, 0, 3", "3"], ["Bad: J4, J2, J1, J3", "2, 5, 7, 8", "0, 0, 3, 6", "6"]] },
+      "steps": [
+        { "do": "Sort by deadline for EDF: J3 (2), J1 (4), J2 (5), J4 (9).", "why": "Earliest deadline first looks only at deadlines, never lengths." },
+        { "do": "Run them back to back. J3 finishes at 1, then 1 + 2 = 3, then 3 + 3 = 6, then 6 + 2 = 8.", "why": "Each finish is the last finish plus this job's length. There is no idle time." },
+        { "do": "Lateness: finish minus deadline, but at least 0. J2 finishes at 6 with deadline 5, so it is 1 late. The rest are on time.", "why": "Being early doesn't score points, so negative values count as 0." },
+        { "do": "L = 1 for EDF. Shortest first gives 3, because J2 is pushed back to finish at 8.", "why": "L is the worst single job, not a total." },
+        { "do": "Is 1 the best possible? J3, J1 and J2 total 6 days, and the latest of their deadlines is 5.", "why": "Whichever of them runs last finishes at 6 or later, so someone is at least 1 late in every order." }
+      ],
+      "notice": "That lower bound lets you prove L = 1 is optimal without trying other orders.",
+      "check": ["C.schedule(d.jobs, ['J3','J1','J2','J4']).L === 1", "C.schedule(d.jobs, ['J3','J1','J4','J2']).L === 3", "C.schedule(d.jobs, ['J4','J2','J1','J3']).L === 6", "C.bestL(d.jobs) === 1"]
+    },
+    {
+      "view": "lesson-7", "after": "The correct exchange argument",
+      "title": "Do the whole exchange argument, swap by swap",
+      "setup": "Same jobs. Deadlines: J3 2, J1 4, J2 5, J4 9. Start from the bad order J4, J2, J1, J3 and fix one consecutive inversion at a time.",
+      "table": { "head": ["Order", "Swap made", "Inversions left", "L"], "rows": [["J4, J2, J1, J3", "start", "6", "6"], ["J2, J4, J1, J3", "J4 and J2", "5", "6"], ["J2, J1, J4, J3", "J4 and J1", "4", "6"], ["J2, J1, J3, J4", "J4 and J3", "3", "4"], ["J1, J2, J3, J4", "J2 and J1", "2", "4"], ["J1, J3, J2, J4", "J2 and J3", "1", "1"], ["J3, J1, J2, J4", "J1 and J3", "0", "1"]] },
+      "steps": [
+        { "do": "Count inversions at the start. Deadlines run 9, 5, 4, 2, all backward, so every one of the 6 pairs is inverted.", "why": "n(n - 1)/2 = 6 is the most there can be." },
+        { "do": "Each swap removes exactly one inversion.", "why": "Only that one pair changes its relative order. Every other pair stays as it was." },
+        { "do": "Look at the L column: 6, 6, 6, 4, 4, 1, 1. It never goes up.", "why": "That is the claim of the proof." },
+        { "do": "Notice it often stays the same. The first swap gains nothing.", "why": "This is why the 'strictly better, contradiction' proof fails. A swap is only no worse." },
+        { "do": "With 0 inversions you have reached EDF, with L = 1.", "why": "The proof runs this same process starting from an optimal order, so EDF is at least as good as that optimum." }
+      ],
+      "notice": "The count of inversions is what guarantees the process ends, because it drops by one every time.",
+      "check": [
+        "h.same([['J4','J2','J1','J3'],['J2','J4','J1','J3'],['J2','J1','J4','J3'],['J2','J1','J3','J4'],['J1','J2','J3','J4'],['J1','J3','J2','J4'],['J3','J1','J2','J4']].map(o => [C.inversions(d.jobs, o).length, C.schedule(d.jobs, o).L]), [[6,6],[5,6],[4,6],[3,4],[2,4],[1,1],[0,1]])"
+      ]
+    },
+    {
+      "view": "lesson-7", "after": "Two facts used in the proof",
+      "title": "See why ties don't matter",
+      "setup": "Two jobs with the same deadline: P (length 1, deadline 3) and Q (length 2, deadline 3), starting at time 0.",
+      "table": { "head": ["Order", "Finish times", "Lateness", "Last finish"], "rows": [["P, Q", "1, 3", "0, 0", "3"], ["Q, P", "2, 3", "0, 0", "3"]] },
+      "steps": [
+        { "do": "Add the lengths: the block takes 1 + 2 = 3 days whichever goes first.", "why": "The last job in a tied block always finishes at the same time." },
+        { "do": "That last job is the latest of the block, and all the deadlines are equal, so it has the largest lateness.", "why": "With a shared deadline, the later finish is the worse one." },
+        { "do": "So the block's worst lateness doesn't depend on order.", "why": "Every EDF schedule has the same L, however ties are broken." }
+      ],
+      "notice": "This is why the proof can say 'all EDF schedules share the same L' and aim for any one of them.",
+      "check": ["C.schedule([{id:'P',t:1,d:3},{id:'Q',t:2,d:3}], ['P','Q']).L === 0", "C.schedule([{id:'P',t:1,d:3},{id:'Q',t:2,d:3}], ['Q','P']).L === 0"]
+    },
+
+    {
+      "view": "lesson-8", "after": "Worked example (6 nodes, 8 edges)",
+      "title": "Run Dijkstra with a table, and watch estimates fall",
+      "setup": "Directed edges: s to a (7), s to b (2), b to a (3), b to c (8), b to d (20), a to c (1), a to d (6), c to d (2). Start at s.",
+      "pic": { "kind": "free", "directed": true, "edges": "s>a:7 s>b:2 b>a:3 b>c:8 b>d:20 a>c:1 a>d:6 c>d:2", "w": 560, "h": 290, "pos": { "s": [50, 145], "a": [210, 40], "b": [210, 250], "c": [360, 145], "d": [520, 145] }, "thick": ["s>b", "b>a", "a>c", "c>d"], "sub": { "s": "0", "a": "5", "b": "2", "c": "6", "d": "8" }, "caption": "Final distances under each node. Thick edges are the prev edges." },
+      "table": { "head": ["Extract", "Final d", "a", "b", "c", "d"], "rows": [["before start", "", "inf", "inf", "inf", "inf"], ["s", "0", "7", "2", "inf", "inf"], ["b", "2", "5 (from 7)", "done", "10", "22"], ["a", "5", "done", "done", "6 (from 10)", "11 (from 22)"], ["c", "6", "done", "done", "done", "8 (from 11)"], ["d", "8", "done", "done", "done", "done"]] },
+      "steps": [
+        { "do": "Extract s at 0. Update a to 0 + 7 = 7 and b to 0 + 2 = 2.", "why": "Every edge out of the extracted node gets one check." },
+        { "do": "Extract b, the smallest at 2. a: 2 + 3 = 5 beats 7, so a becomes 5 with prev b. c: 2 + 8 = 10. d: 2 + 20 = 22.", "why": "The rule is: compare d(v) + l(v, w) with the current d'(w), and keep the smaller." },
+        { "do": "Extract a at 5. c: 5 + 1 = 6 beats 10. d: 5 + 6 = 11 beats 22.", "why": "Estimates can keep falling as better routes appear." },
+        { "do": "Extract c at 6. d: 6 + 2 = 8 beats 11.", "why": "d has now dropped three times: 22, 11, 8." },
+        { "do": "Extract d at 8. Then follow prev back: d from c, c from a, a from b, b from s.", "why": "Following prev backward recovers the path." },
+        { "do": "Path: s, b, a, c, d, with length 2 + 3 + 1 + 2 = 8.", "why": "Add the edges up as a check. It should equal the final d." }
+      ],
+      "notice": "The direct-looking route s, b, d costs 22, and the longest route by edge count is the cheapest. Never settle a node until it is the smallest.",
+      "check": ["h.same(C.dijkstra(C.graph(d.road, {directed:true}), 's').d, {s:0,b:2,a:5,c:6,d:8})", "h.same(C.dijkstra(C.graph(d.road, {directed:true}), 's').prev, {a:'b',b:'s',c:'a',d:'c'})"]
+    },
+    {
+      "view": "lesson-8", "after": "Running time",
+      "title": "Trace a min-heap by hand",
+      "setup": "Insert 7, 2, 5, 9, 1 into an empty min-heap, then extract the minimum. Write the heap as a list, level by level: position 1 is the root, and the children of position k are at 2k and 2k + 1.",
+      "table": { "head": ["Action", "Heap as a list", "What happened"], "rows": [["insert 7", "7", "it is the root"], ["insert 2", "2, 7", "2 < 7, so it swaps up"], ["insert 5", "2, 7, 5", "5 > parent 2, so it stays"], ["insert 9", "2, 7, 5, 9", "9 > parent 7, so it stays"], ["insert 1", "1, 2, 5, 9, 7", "1 swaps with 7, then with 2"], ["extract-min", "2, 7, 5, 9", "returns 1; last item 7 goes to the root, then swaps down with 2"]] },
+      "steps": [
+        { "do": "Insert: add at the end, then swap up while smaller than the parent.", "why": "This restores 'every parent is at most its children'." },
+        { "do": "Extract: take the root, move the last item to the root, then swap down with the smaller child.", "why": "It must be the smaller child. Otherwise the new parent could be bigger than the other child." },
+        { "do": "Count the swaps: never more than the height of the tree, about log n.", "why": "That is why each heap operation costs O(log n)." }
+      ],
+      "notice": "Dijkstra does n extract-mins and up to m decrease-keys, which is how you get O((m + n) log n).",
+      "check": ["(() => { const a = []; const up = (i) => { while (i > 0) { const p = Math.floor((i - 1) / 2); if (a[p] <= a[i]) break; [a[p], a[i]] = [a[i], a[p]]; i = p; } }; const seen = []; [7,2,5,9,1].forEach(x => { a.push(x); up(a.length - 1); seen.push(a.join()); }); const min = a[0]; a[0] = a.pop(); let i = 0; for (;;) { let c = 2*i + 1; if (c >= a.length) break; if (c + 1 < a.length && a[c+1] < a[c]) c++; if (a[i] <= a[c]) break; [a[i], a[c]] = [a[c], a[i]]; i = c; } return min === 1 && seen.join(' ') === '7 2,7 2,7,5 2,7,5,9 1,2,5,9,7' && a.join() === '2,7,5,9'; })()"]
+    },
+    {
+      "view": "lesson-8", "after": "Correctness: the invariant",
+      "title": "Why extracting a at 5 was safe, and how negative edges ruin it",
+      "setup": "Go back to the Dijkstra table above, just before a is extracted: S = {s, b}, and the estimates are a 5, c 10, d 22. Then try a second graph: s to x (4), s to y (6), y to x (-3).",
+      "steps": [
+        { "do": "List the other routes to a. The direct edge s to a costs 7. Any other route leaves S at c, at 10, or d, at 22.", "why": "Every route to a must leave S somewhere. These are all the exits." },
+        { "do": "Those routes have already spent at least 7 by then, which is more than 5.", "why": "a has the smallest estimate, so every other exit costs at least as much." },
+        { "do": "The rest of the route can only add length, because edges are nonnegative. So no route beats 5.", "why": "This is exactly the step that uses nonnegative lengths." },
+        { "do": "Now the second graph. Extract s: x = 4, y = 6. Extract x at 4, which is final.", "why": "x has the smallest estimate, so Dijkstra settles it." },
+        { "do": "Extract y at 6. y to x would give 6 - 3 = 3, but x is already settled, so it never changes.", "why": "Dijkstra doesn't revisit settled nodes." },
+        { "do": "True distance to x: 3, by the route s, y, x. Dijkstra says 4. Wrong.", "why": "The rest of the route could subtract length, so 'it has already spent more' stopped being a safe argument." }
+      ],
+      "notice": "Say where the proof uses the assumption. 'The rest of the path adds nonnegative length' is the line that breaks.",
+      "check": ["C.dijkstra(C.graph('s>x:4 s>y:6 y>x:-3', {directed:true}), 's').d.x === 4", "C.bellmanFord(C.graph('s>x:4 s>y:6 y>x:-3', {directed:true}), 's').x === 3"]
+    },
+
+    {
+      "view": "lesson-9", "after": "Worked example (6 nodes, 9 edges)",
+      "title": "Run Kruskal and Prim on the same new graph",
+      "setup": "Edges: A-C 1, B-C 2, D-E 3, A-B 4, B-D 5, C-D 8, C-E 9. Nodes A to E, so a spanning tree needs 4 edges.",
+      "pic": { "kind": "free", "edges": "A-C:1 B-C:2 D-E:3 A-B:4 B-D:5 C-D:8 C-E:9", "w": 520, "h": 270, "pos": { "A": [60, 60], "B": [60, 220], "C": [240, 140], "D": [330, 240], "E": [470, 110] }, "thick": ["A-C", "B-C", "D-E", "B-D"], "caption": "Thick edges are the MST, with total cost 11" },
+      "table": { "head": ["Edge", "Cost", "Are the ends already connected?", "Kruskal's decision"], "rows": [["A-C", "1", "no", "add"], ["B-C", "2", "no", "add"], ["D-E", "3", "no", "add"], ["A-B", "4", "yes, through C", "skip"], ["B-D", "5", "no", "add: that is 4 edges, stop"], ["C-D", "8", "not considered", ""], ["C-E", "9", "not considered", ""]] },
+      "steps": [
+        { "do": "Kruskal: go through edges from cheapest up. Add an edge unless its ends are already connected.", "why": "Adding one would make a cycle exactly when the ends are already connected." },
+        { "do": "Kruskal's total: 1 + 2 + 3 + 5 = 11.", "why": "Stop at n - 1 = 4 edges. There is no need to read the rest." },
+        { "do": "Prim from D. Tree {D}: leaving edges B-D 5, C-D 8, D-E 3. Pick D-E.", "why": "Prim only looks at edges with exactly one end in the tree." },
+        { "do": "Tree {D, E}: B-D 5, C-D 8, C-E 9. Pick B-D.", "why": "List the crossing edges again each time." },
+        { "do": "Tree {B, D, E}: A-B 4, B-C 2, C-D 8, C-E 9. Pick B-C.", "why": "B brought in new options, and the cheapest one wins." },
+        { "do": "Tree {B, C, D, E}: A-B 4, A-C 1. Pick A-C. Total: 3 + 5 + 2 + 1 = 11.", "why": "Same four edges, in a different order." }
+      ],
+      "notice": "With distinct costs the MST is unique, so Kruskal and Prim must agree. If yours disagree, one of them has a mistake.",
+      "check": ["C.kruskal(C.graph(d.net)).cost === 11", "h.same(C.kruskal(C.graph(d.net)).added, ['A-C', 'B-C', 'D-E', 'B-D'])", "C.prim(C.graph(d.net), 'D').cost === 11", "h.same(C.prim(C.graph(d.net), 'D').added.map(k => k.split('-').sort().join('-')).sort(), ['A-C', 'B-C', 'B-D', 'D-E'])"]
+    },
+    {
+      "view": "lesson-9", "after": "Proof deep dive: the cut property on this graph",
+      "title": "Repair a spanning tree, and see the wrong swap fail",
+      "setup": "Same graph, cut S = {A, B}. Crossing edges: A-C 1, B-C 2, B-D 5. The cheapest is e = A-C. Start with a spanning tree that leaves it out: T = {A-B, B-C, B-D, D-E}, with cost 4 + 2 + 5 + 3 = 14.",
+      "steps": [
+        { "do": "Find T's path between e's ends: A, B, C.", "why": "T is connected, so there is exactly one such path." },
+        { "do": "Find the first edge on that path that crosses the cut. A-B stays inside S. B-C crosses. So e' = B-C.", "why": "The path starts in S and ends outside, so it must cross somewhere." },
+        { "do": "Swap: T' = T + A-C - B-C = {A-B, A-C, B-D, D-E}.", "why": "Adding A-C makes the one cycle A, B, C, A. Removing B-C breaks it again." },
+        { "do": "Compare costs: 14 - 2 + 1 = 13.", "why": "Cheaper, so T wasn't minimum, and any tree without A-C can be improved in the same way." },
+        { "do": "Now the wrong swap. B-D also crosses the cut. Try T + A-C - B-D = {A-B, B-C, A-C, D-E}.", "why": "This is the classic mistake." },
+        { "do": "It has the cycle A, B, C, A, and D and E are cut off from the rest. It isn't a tree at all.", "why": "B-D wasn't on the path, so removing it doesn't break the new cycle." }
+      ],
+      "notice": "Say the words 'the crossing edge on T's path between e's endpoints'. Graders look for that exact idea.",
+      "check": ["C.cutInfo(C.graph(d.net), ['A','B']).cheapest.w === 1", "h.same(C.cutInfo(C.graph(d.net), ['A','B']).crossing.map(e => e.a + '-' + e.b), ['A-C', 'B-C', 'B-D'])", "4+2+5+3 === 14", "14-2+1 === 13"]
+    },
+    {
+      "view": "lesson-9", "after": "Union-find",
+      "title": "Run union-find inside Kruskal",
+      "setup": "Same graph, edges in cost order. The smaller set's representative points at the larger set's. On a tie, the first set's representative points at the second's.",
+      "table": { "head": ["Edge", "find results", "Decision", "Pointer change", "Sets afterward"], "rows": [["A-C", "A, C", "add", "A to C", "{A, C}, {B}, {D}, {E}"], ["B-C", "B, C", "add", "B to C (size 1 vs 2)", "{A, B, C}, {D}, {E}"], ["D-E", "D, E", "add", "D to E", "{A, B, C}, {D, E}"], ["A-B", "C, C", "skip: same set", "none", "no change"], ["B-D", "C, E", "add", "E to C (size 2 vs 3)", "{A, B, C, D, E}"]] },
+      "steps": [
+        { "do": "find(A) starts at A and follows the pointer to C. C points to itself, so it is the representative.", "why": "find costs the number of pointers followed." },
+        { "do": "Two nodes are in the same set exactly when their finds match. That is the cycle check.", "why": "A-B is skipped because find(A) and find(B) are both C." },
+        { "do": "Measure depth at the end. D points to E, and E points to C: 2 pointers.", "why": "The deepest node sets the worst find." },
+        { "do": "Check the bound: log2(5) is about 2.3, and depth 2 is within it.", "why": "Depth rises only when the smaller set joins, so a node's set at least doubles each time its depth rises." }
+      ],
+      "notice": "Sorting costs O(m log n), and m finds at O(log n) each cost the same. So Kruskal is O(m log n).",
+      "check": ["C.ufTrace(['A','B','C','D','E'], [['A','C'],['B','C'],['D','E'],['A','B'],['B','D']]).depth === 2"]
+    },
+
+    {
+      "view": "lesson-10", "after": "Format 1: one graph, many short answers",
+      "title": "Answer all of Format 1 on a new graph",
+      "setup": "Edges: a-b, b-c, c-d, d-a, d-e, e-f, f-g, g-e. So n = 7 and m = 8. Sketching it gives a square a-b-c-d, a single edge d-e, and a triangle e-f-g.",
+      "pic": { "kind": "tree", "edges": "a-b b-c c-d d-a d-e e-f f-g g-e", "start": "a", "mode": "bfs", "caption": "A square and a triangle joined by the edge d-e" },
+      "table": { "head": ["Question", "Answer", "How you get it"], "rows": [["BFS layers from a", "4: {a}, {b, d}, {c, e}, {f, g}", "b and d are next to a; b finds c, d finds e; e finds f and g"], ["DFS order from a", "a, b, c, d, e, f, g", "alphabetical first new neighbor each time"], ["Delete to make a tree", "2", "m - (n - 1) = 8 - 6 = 2: one edge from each cycle"], ["Delete to disconnect", "1", "d-e lies on no cycle, so it is a bridge"], ["Cut vertices", "d and e", "removing d or e separates the square side from the triangle side"], ["Bipartite?", "No", "e, f, g is a triangle, an odd cycle"]] },
+      "steps": [
+        { "do": "Always sketch first.", "why": "Every answer in the table can be read straight off the picture." },
+        { "do": "Look for the shapes: cycles, bridges and triangles.", "why": "Each row of the table asks about one of them." },
+        { "do": "Check 'delete to make a tree' against the shapes: there are 2 independent cycles, so 2 edges.", "why": "Two ways of getting the same number is a good sign." }
+      ],
+      "notice": "Why isn't c a cut vertex? Removing it leaves the path b, a, d, e, so everything is still connected.",
+      "check": ["(() => { const a = C.analyze(C.graph('a-b b-c c-d d-a d-e e-f f-g g-e'), 'a'); return h.same(a.layers, [['a'],['b','d'],['c','e'],['f','g']]) && a.dfsOrder.join() === 'a,b,c,d,e,f,g' && a.toTree === 2 && a.cutVertices.slice().sort().join() === 'd,e' && a.bridges.length === 1 && a.bipartite.bipartite === false; })()"]
+    },
+    {
+      "view": "lesson-10", "after": "Format 2: is this a BFS tree or a DFS tree?",
+      "title": "Decide BFS or DFS from the dashed edge",
+      "setup": "Each row gives a rooted tree and one dashed (non-tree) edge. Which traversal could have built it?",
+      "table": { "head": ["Tree", "Dashed edge", "Could be BFS?", "Could be DFS?", "Why"], "rows": [["r has children x, y; x has child z", "z-y", "yes", "no", "depths 2 and 1 differ by 1, but neither is an ancestor of the other"], ["path r, x, y", "r-y", "no", "yes", "depths 0 and 2 skip a level, and r is an ancestor of y"], ["r has children x, y", "x-y", "yes", "no", "same depth, siblings: sideways"], ["path r, x", "none", "yes", "yes", "with no dashed edge, neither rule is broken"]] },
+      "steps": [
+        { "do": "BFS test: do the dashed edge's depths differ by at most 1?", "why": "If not, it can't be BFS." },
+        { "do": "DFS test: is one end an ancestor of the other?", "why": "If not, it can't be DFS." },
+        { "do": "Say what the wrong traversal would have done. In row 1, DFS(z) would have seen y unexplored and made y its child.", "why": "That one sentence is what earns the point." }
+      ],
+      "notice": "Can one dashed edge pass both tests? It would need an ancestor exactly one level away, which is its parent, and that edge is already in the tree. So with a dashed edge, the answer is always one or the other.",
+      "check": ["C.bfs(C.graph('r-x r-y x-z z-y'), 'r').layers[2].join() === 'z'", "C.dfs(C.graph('r-x x-y r-y'), 'r').order.join() === 'r,x,y'"]
+    },
+    {
+      "view": "lesson-10", "after": "Format 3: counting topological orderings",
+      "title": "Count orderings with the shortcut, then list them",
+      "setup": "DAG: s to a, a to b, b to t, s to c, c to d, d to t.",
+      "steps": [
+        { "do": "s must be first and t must be last.", "why": "s has no incoming edges and everything leads to t." },
+        { "do": "In between are two chains: a, b and c, d. Each chain keeps its own order.", "why": "There is a path from a to b, so a always comes first. But no path joins a to c." },
+        { "do": "Count: choose which 2 of the 4 middle positions go to a, b. C(4, 2) = 6.", "why": "Once those positions are chosen, the chains' own orders fill everything in." },
+        { "do": "List them to check: a b c d, a c b d, a c d b, c a b d, c a d b, c d a b.", "why": "Six, the same as the formula." },
+        { "do": "Must a come before d? No: c d a b puts d first. Must a come before b? Yes: there is a path.", "why": "'Must come before' means exactly 'a directed path exists'." }
+      ],
+      "notice": "The shortcut only works for separate chains. For any other DAG, branch on the available sources and count the leaves.",
+      "check": ["C.topoCount(C.graph('s>a a>b b>t s>c c>d d>t', {directed:true})).total === 6"]
+    },
+    {
+      "view": "lesson-10", "after": "Format 4: how many traversal starts?",
+      "title": "Count traversal starts in a DAG",
+      "setup": "DAG with edges p to q, q to r, s to q, t to u. What is the fewest number of traversal starts that discover every node? Warm up on a path first.",
+      "steps": [
+        { "do": "Warm up on 1 to 2 to 3 to 4. Starting at 1 finds all of them: 1 start.", "why": "Start at the only source." },
+        { "do": "The worst order on that path: start at 4, then 3, then 2, then 1. Each finds only itself: 4 starts.", "why": "So 'fewest' and 'most' are very different questions. Read which one is asked." },
+        { "do": "Back to the DAG. Find the nodes with no incoming edges: p, s and t.", "why": "Nothing points into them, so each one must be a start." },
+        { "do": "Check that those are enough. p finds q and r. s finds q and r. t finds u. All 6 nodes.", "why": "Every node can be reached from some source, by walking backward until you stop." },
+        { "do": "Answer: 3 starts.", "why": "It is exactly the number of sources." }
+      ],
+      "notice": "Don't count weak components instead: here there are 2 pieces, {p, q, r, s} and {t, u}, but 3 starts are needed.",
+      "check": ["C.topoState(C.graph('p>q q>r s>q t>u', {directed:true}), []).sources.join() === 'p,s,t'"]
+    },
+    {
+      "view": "lesson-10", "after": "Format 5: three Big-O proof patterns",
+      "title": "One new proof for each Big-O pattern",
+      "setup": "Claim 1: 3^n is O(n!). Claim 2: n^2 log n is not O(n^2). Claim 3: if g1 is O(h1) and g2 is O(h2), then g1 times g2 is O(h1 times h2), for nonnegative functions.",
+      "steps": [
+        { "do": "Claim 1. Line up factors: 3^n = 3 times 3 times ... times 3, and n! = 1 times 2 times 3 times ... times n.", "why": "Factor comparison needs both written as products of n things." },
+        { "do": "From position 3 on, n! has a factor of at least 3. So for n >= 2, 3 times 4 times ... times n >= 3^(n - 2), meaning n!/2 >= 3^(n - 2).", "why": "Only the first two factors, 1 and 2, lose to 3." },
+        { "do": "Multiply by 9: 3^n <= (9/2) n! for n >= 2. So c = 9/2 and n0 = 2.", "why": "c absorbs the early factors where the exponential leads. At n = 3: 27 <= 27." },
+        { "do": "Claim 2. Suppose n^2 log n <= c n^2 for all n >= n0. Divide by n^2: log n <= c. Take n = max(n0, 2^(c + 1)). Then log n >= c + 1 > c. Contradiction.", "why": "The same not-big-O recipe as always." },
+        { "do": "Claim 3. Write g1(n) <= c1 h1(n) for n >= n1, and g2(n) <= c2 h2(n) for n >= n2.", "why": "Give each fact its own constants." },
+        { "do": "For n >= max(n1, n2), multiply: g1 g2 <= c1 c2 h1 h2. So c = c1 c2 and n0 = max(n1, n2).", "why": "Multiplying is safe because everything is nonnegative. Only this line differs from the sum rule." }
+      ],
+      "notice": "In a combining proof, c and n0 must be built only from the given constants. Using n in them is an automatic loss of points.",
+      "check": ["h.holds(n => { let a = 1, b = 1; for (let i = 1; i <= n; i++) { a *= 3 / i; } return a <= 4.5; }, 2)", "(() => { let f = 1; for (let i = 2; i <= 3; i++) f *= i; return 27 <= 4.5 * f; })()"]
+    },
+    {
+      "view": "lesson-10", "after": "Format 6: stable matching true or false",
+      "title": "One true claim and one false claim",
+      "setup": "Claim A: if every college ranks student s first, then s ends up with her own first choice. Claim B: a college that every student ranks last must end up with its own last choice.",
+      "steps": [
+        { "do": "Claim A. Test it: every college's first offer goes to s.", "why": "Each college offers down its own list, so s sees every college." },
+        { "do": "s keeps the best offer so far, and every college eventually offers to her.", "why": "A college only stops when matched, and it must offer to s before anyone else." },
+        { "do": "So she ends with her favorite of all colleges, her first choice. Claim A is true.", "why": "Explain using F1: her partner only improves, and her first choice did offer." },
+        { "do": "Claim B. Test with n = 2. Colleges a: 1 2, b: 2 1. Students 1: a b, 2: a b. Both students rank b last.", "why": "Start small. n = 2 instances break most false claims." },
+        { "do": "Run it: a offers to 1 and b offers to 2, both accepted. b has 2, its first choice. Claim B is false.", "why": "Give the full counterexample: both sides' lists and the result." }
+      ],
+      "notice": "Being ranked low by students doesn't mean a college does badly. It may simply be the only one that wants that student.",
+      "check": ["h.pairs(C.galeShapley({a:['1','2'],b:['2','1']}, {1:['a','b'],2:['a','b']}).matching) === 'a1 b2'", "(() => { const r = C.galeShapley({a:['1','2','3'],b:['1','3','2'],c:['1','2','3']}, {1:['b','c','a'],2:['a','b','c'],3:['a','b','c']}); return r.matching.b === '1'; })()"]
+    },
+    {
+      "view": "lesson-10", "after": "Format 7: graphs where every node has degree 2",
+      "title": "Is a 2-regular graph bipartite?",
+      "setup": "Every node has degree 2. Decide for 8 nodes, then for 9 nodes.",
+      "table": { "head": ["Nodes", "One possible graph", "Cycle lengths", "Bipartite?"], "rows": [["8", "two squares", "4 + 4", "yes"], ["8", "a triangle and a 5-cycle", "3 + 5", "no"], ["8", "one 8-cycle", "8", "yes"], ["9", "any", "must include an odd length", "never"]] },
+      "steps": [
+        { "do": "Every component is a cycle.", "why": "Walk along unused edges: you must eventually return to where you started." },
+        { "do": "Bipartite exactly when all cycle lengths are even.", "why": "One odd cycle is enough to break it." },
+        { "do": "For 9 nodes: the lengths add up to 9, which is odd, so at least one length is odd. Never bipartite.", "why": "A sum of only even numbers would be even." },
+        { "do": "For 8 nodes: it depends on the graph. Give one example each way.", "why": "If the answer is 'it depends', show both cases to prove it." }
+      ],
+      "notice": "Odd total means never bipartite. Even total means you must look at the actual cycles.",
+      "check": ["C.bipartite(C.graph('1-2 2-3 3-4 4-1'), '1').bipartite === true", "C.bipartite(C.graph('1-2 2-3 3-1'), '1').bipartite === false", "C.bipartite(C.graph('1-2 2-3 3-4 4-5 5-1'), '1').bipartite === false"]
+    },
+
+    {
+      "view": "cheat", "after": null,
+      "title": "Pick the proof pattern before writing anything",
+      "setup": "For each claim, ask what it is really saying. The wording usually tells you which of the six patterns to use.",
+      "table": { "head": ["The claim", "The clue", "Pattern"], "rows": [["The final matching has no unstable pair", "a bad thing never happens", "Contradiction"], ["Gale-Shapley stops within n^2 offers", "each step uses up something finite", "Counting / potential"], ["3n^2 + 5 is O(n^2)", "a growth bound", "Big-O from the definition"], ["Earliest finish picks as many shows as any solution", "greedy builds up a count", "Greedy stays ahead"], ["EDF has the smallest maximum lateness", "an ordering where swapping is natural", "Exchange argument"], ["Dijkstra's d(v) is correct when v is extracted", "a property true at every step", "Invariant by induction"]] },
+      "steps": [
+        { "do": "Read the claim and underline what it says about the output.", "why": "'Never', 'at most', 'as many as', 'order' and 'every step' each point at a pattern." },
+        { "do": "Write the skeleton first, from the table above.", "why": "A correct skeleton earns partial credit even if a detail goes wrong." },
+        { "do": "Plug in a small example from the lesson, and read off what each line has to say.", "why": "The proof deep dives all work this way." }
+      ],
+      "notice": "If you can name the pattern within 10 seconds, you have already done the hardest part of the proof.",
+      "check": []
+    }
+  ],
+  "why": {
+    "L1-C1": "Test it on the definition: b prefers 1 to its partner 3, and student 1 prefers b to her partner a. Both conditions hold.",
+    "L1-C2": "A college wishing for a different student means nothing unless she would also leave her partner for it. If she prefers her current college, the switch can't happen.",
+    "L1-C3": "Compare Example B: colleges proposing gives each student her last choice, and students proposing gives each her first choice.",
+    "R1.1": "Her list reads best to worst, so earlier means preferred. b comes before c, so yes. c comes after a, so no.",
+    "R1.5": "Each college offers to each student at most once (F2), so the count can't pass the number of pairs.",
+    "L2-C1": "4n^2 dominates, so f is Theta(n^2). O(n^2) is the tight bound, and O(n^3) is also true because a ceiling may be higher than needed.",
+    "L2-C2": "O is a one-way statement, like 'at most'. n is O(n^2), but n^2 is not O(n).",
+    "L2-C3": "X prints n times. Y prints n times, only once through the inner loop, because the condition i == 1 is true once. Total n + n = 2n, and the loops add instead of multiply.",
+    "R2.4": "The inner loop always runs exactly 3 times, whatever n is. So it multiplies by a constant and adds no power of n.",
+    "R2.5": "When i = 1, j runs n times. When i = 2, it runs n - 1 times. And so on down to 1. That is the 1 + 2 + ... + n sum in reverse.",
+    "R2.6": "log 64 = 6 because 2^6 = 64. log(2^20) = 20 because log and 2^ undo each other. log(n^3) = 3 log n because exponents move out front.",
+    "R2.7": "n^10 is ahead for a while, but 2^n doubles at every step. For n = 100: 100^10 = 10^20, while 2^100 is about 10^30.",
+    "L3-C1": "Being a path only asks that consecutive pairs are edges, and LINC-MIT and MIT-LINC are. Being simple also asks that nothing repeats.",
+    "L3-C3": "A node's layer is its distance from the start, which doesn't depend on order. The tree records who found a node first, which does.",
+    "R3.2": "A's neighbors are B and D, so they are L1. C is two edges away along either side, so it is L2.",
+    "R3.3": "Starting from 4, only 3 is one edge away. Both 1 and 2 are next to 3, so they are two edges away. Edge 1-2 joins them sideways.",
+    "R3.4": "The word 'path' allows repeats. 'Simple' does not. A cycle needs k > 3, so it can't just go along one edge and back.",
+    "P3.2": "Layer number equals distance. Counting along the route A, B, D, F, G, H gives 5 edges as a check.",
+    "P3.3": "Count the rows of the table for n. Add the list lengths for the degree sum, then halve it for m.",
+    "L4-C1": "(A) is the handshake identity. (B) follows because an average is a total divided by n. (C) holds because if m >= n then m + n is between m and 2m. Since all three are true, 'none of these is false' is the answer.",
+    "L4-C2": "(A) is true because a node is marked once. (B) is true because each neighbor can add it. (C) is true because w is added once per edge from an explored neighbor. (D) is false because s reaches everyone, so any two nodes are joined through s.",
+    "L4-C3": "Which nodes are reachable depends only on the graph. Order depends on which one you take next.",
+    "R4.2": "Run a traversal from each unexplored node. Each one finds one component. Node 6 has no edges, so it is alone.",
+    "R4.3": "Stack after each step: [1], [1, 2], pop 2 leaves [1], [1, 3], [1, 3, 4], pop 4 leaves [1, 3], pop 3 leaves [1]. A stack always returns the newest item.",
+    "P4.2": "Trace the tree path: A to B to D to C, so A is above C. And D to C to E to F, so D is above F.",
+    "L5-C1": "(A) is the easy direction: an odd cycle can't be 2-colored. (B) is what the BFS test proves. Together they make the 'if and only if' theorem.",
+    "L5-C2": "Put the nodes in topological order. Each pair can have an edge only from earlier to later, so at most one per pair, and all n(n - 1)/2 can exist at once.",
+    "L5-C3": "Directed edges only go one way. If the end of the path is explored first, it reaches nothing else, so each of the n starts finds just one new node.",
+    "R5.1": "Color around it: first node red, second blue, third must differ from both. It can't.",
+    "R5.2": "Go around the cycle alternating colors: 1 red, 2 blue, 3 red, 4 blue. 4 and 1 differ, so the last edge is fine.",
+    "R5.4": "a must come first because it has count 0. Then b is the only source. Then c. There is never a choice, so only one ordering exists.",
+    "R5.5": "Every node has an incoming edge, so topological sort has no place to start.",
+    "R5.7": "To form a contrapositive, flip the two sides and negate both. 'G is bipartite' becomes 'G is not bipartite', and 'no odd cycle' becomes 'has an odd cycle'.",
+    "L6-C1": "Sorting is only one step and costs at least n log n, but other steps could cost more. So Omega(n log n) is the only one that is always safe.",
+    "L6-C2": "Greedy only has k picks, so i(k + 1) doesn't exist and the claim can't be stated past k. The proof handles k < m at the end.",
+    "L6-C3": "Examples can only disprove a rule. A rule can pass an example and still fail elsewhere, and fewest conflicts shows exactly that.",
+    "R6.1": "Compatible means that one ends at or before the moment the other starts. 3 <= 3 holds for the first pair. For the second, 3 <= 2 and 6 <= 1 both fail.",
+    "L7-C1": "'No late jobs' means a maximum lateness of 0, the smallest possible value. So any algorithm that minimizes the maximum must find it.",
+    "L7-C2": "Equal-deadline jobs sit in one block. The block's last finish is the same in any order, and that job sets the block's worst lateness.",
+    "R7.1": "Lateness is finish minus deadline, but never below 0. Finishing at 3 with deadline 5 would be -2, which counts as 0.",
+    "R7.2": "Pairs in order: (3, 1) inverted, (3, 2) inverted, (1, 2) fine. So there are 2.",
+    "R7.3": "A consecutive inversion is a pair of neighbors with the later deadline first. 3 and 2 are neighbors, and job 2 has the earlier deadline.",
+    "R7.4": "B and C share the earliest deadline, so they go first in either order. A goes last.",
+    "L8-C1": "Even a node with no edges has to be visited or marked, which costs a step for each of the n nodes.",
+    "L8-C2": "Each edge of length up to C becomes up to C unit edges, giving up to C m edges. BFS on that is O(n + C m), with the dummy nodes counted.",
+    "R8.1": "Nothing has been explored, so s is known to be at distance 0, and infinity means no path has been found yet to anything else.",
+    "R8.3": "The min-heap always keeps the smallest key at the root. 3 is smallest, so it comes out first. Of what remains, 5 is smallest.",
+    "R8.4": "With all lengths 1, the distances are the same as edge counts, and the wave moves one layer at a time.",
+    "L9-C1": "(A) is true: a tree is connected, so it must cross every cut. (B) is false: there is one path between the ends, so one cycle. (C) is true. (D) is true: two different trees together have more than n - 1 edges.",
+    "L9-C3": "A connected graph has m >= n - 1, so n log n is at most about m log n. It can be dropped.",
+    "R9.1": "A tree on n nodes has n - 1 edges, whatever its shape.",
+    "R9.5": "The smaller set always changes its name, so the deepest paths grow as slowly as possible.",
+    "R9.6": "Each pointer followed at least doubles the set size, and 2^9 = 512 <= 1000 < 1024 = 2^10. So 9 is the most.",
+    "R10.2": "At each node, go to the alphabetically first neighbor not yet explored. The route never has to back up before all nodes are found.",
+    "R10.3": "x, y and z each sit between s and t with no edges among them, so they can be arranged in 3 times 2 times 1 ways.",
+    "E2": "(a) a lower bound with room to spare. (b) a ratio that grows without bound rules out big-O. (c) logs lose to powers. (d) the top term sets Theta. (e) n/2 terms that are each about log n give the lower bound.",
+    "E3": "At n = 200: 40000 - 20000 = 20000, and 40000/2 = 20000. Equal, so n0 = 200 is exactly where the bound starts to hold.",
+    "E4": "The inner loop depends on i, so you add instead of multiply: a halving sum.",
+    "E7": "There are 2 orderings because only b and c can swap, with no path between them.",
+    "E8": "To disprove a greedy rule, show one amount where it loses. Here greedy uses 3 coins and 3 + 3 uses only 2."
+  }
+}

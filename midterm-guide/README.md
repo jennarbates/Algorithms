@@ -30,12 +30,14 @@ holds the simulators to the traces and answers printed in the guide.
 npm run print
 ```
 
-`npm run print` writes `dist/midterm-guide-print.pdf`, the whole guide for working
-on paper. Each lesson's answers start on a new page after it, the simulators become
-the pictures they replaced, and the first page is a contents table laid out as a
-four-day plan. It needs Google Chrome to make the PDF and `pdftotext` (from poppler)
-to number the contents, and it stops with an error if a question, answer or picture
-goes missing. The PDF is not published with the site.
+`npm run print` writes `dist/midterm-guide-print.pdf` and one PDF per study day in
+`dist/by-day/`: the whole guide as a worksheet for working on paper. It adds 47
+step-by-step walk-throughs and 60 extra answer notes from `src/examples.json`, room
+to write under each question, and tick boxes. Each lesson's answers start on a new
+page after it, the simulators become the pictures they replaced, and the cover is a
+four-day plan. It needs Google Chrome to make the PDF and poppler to number the
+contents and split the days, and it stops with an error if a question, answer,
+walk-through or picture goes missing. The PDFs are not published with the site.
 
 ## Layout
 
@@ -47,9 +49,10 @@ src/core.js        the algorithms, with no DOM, so test.js can run them
 src/widgets.js     draws the simulators
 src/app.js         routing, progress, flashcards, review queue, exam
 src/style.css      the same tokens as ../graphs
+src/examples.json  the worksheet's walk-throughs and answer notes, with their checks
 src/print.js       moves each simulator to its picture's state for the PDF
 src/print.css      the print layout, on top of style.css
-test.js            checks the engines against the guide
+test.js            checks the engines against the guide and the walk-throughs
 ```
 
 To change the wording, edit `doc.xml` and rebuild. `build.py` stops with an error

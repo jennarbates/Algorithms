@@ -13,6 +13,25 @@ const eq = (name, got, want) => {
 };
 const pairs = (m) => Object.entries(m).sort().map(([p, r]) => `${p}${r}`).join(' ');
 
+/* The walk-throughs printed in the worksheet, each held to what its text claims. */
+const { data, examples, why } = require('./src/examples.json');
+const helpers = {
+  pairs,
+  same: (a, b) => {
+    const sorted = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort()) : x);
+    return JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
+  },
+  holds: (f, from) => {
+    for (let n = from; n < from + 3000; n++) if (!f(n)) return false;
+    return true;
+  },
+};
+examples.forEach((ex) => {
+  ex.check.forEach((expr, i) => eq(`${ex.view}: ${ex.title} (check ${i + 1})`, new Function('C', 'd', 'h', `return ${expr};`)(C, data, helpers), true));
+});
+eq('walk-throughs without a check', examples.filter((ex) => !ex.check.length).map((ex) => ex.view), ['cheat']);
+eq('every why note is non-empty', Object.values(why).every((w) => w.trim().length > 0), true);
+
 /* Lesson 1 */
 const P = { a: ['1', '2', '3'], b: ['2', '1', '3'], c: ['1', '3', '2'] };
 const R = { 1: ['c', 'a', 'b'], 2: ['a', 'b', 'c'], 3: ['a', 'b', 'c'] };

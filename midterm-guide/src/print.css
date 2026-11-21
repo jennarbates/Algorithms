@@ -1,63 +1,113 @@
-/* The print version, layered over style.css so the drawings keep their classes.
-   Everything has to survive a black-and-white printer: edges differ by weight and
-   dash as well as by colour, and pale fills and faint inks are darkened. */
+/* The print version, laid out like a worksheet: big friendly type, one kind of task
+   per page, and room to write under every question. It sits on top of style.css so
+   the drawings keep their classes. Tints stay pale and every state also differs by
+   shape or dash, so it still reads from a black-and-white printer. */
 @page {
   size: letter;
-  margin: 0.6in 0.75in 0.7in;
-  @bottom-center { content: counter(page); font: 9pt ui-sans-serif, system-ui, sans-serif; color: #444; }
-  @bottom-left { content: 'CS 311 Midterm 1'; font: 8pt ui-sans-serif, system-ui, sans-serif; color: #777; }
+  margin: 0.7in 0.8in 0.8in;
+  @bottom-center { content: counter(page); font: 11pt 'Arial Rounded MT Bold', 'Avenir Next', sans-serif; color: #444; }
 }
 :root {
   --bg: #fff; --surface: #fff; --surface-sunk: #f1f1f1; --border: #bbb; --border-strong: #777;
-  --ink: #111; --ink-soft: #333; --ink-faint: #555; --edge: #666;
+  --ink: #1d1d1f; --ink-soft: #3a3a3c; --ink-faint: #555; --edge: #666;
   --accent: #1f5a4a; --accent-soft: #d5e5df; --bad: #8f3f18; --live: #8a6508;
+  --round: 'Arial Rounded MT Bold', 'Avenir Next', 'Trebuchet MS', sans-serif;
+  --hand: 'Chalkboard SE', 'Comic Sans MS', 'Trebuchet MS', sans-serif;
+  --sun: #fff3c4; --sky: #d9ecfb; --rose: #fde1dc; --mint: #dcf2e4; --lilac: #e9e3f8;
   -webkit-print-color-adjust: exact; print-color-adjust: exact;
 }
 html, body { background: #fff; }
-body { font: 10.5pt/1.42 Georgia, 'Times New Roman', serif; -webkit-font-smoothing: auto; }
+body { font: 11.5pt/1.55 'Avenir Next', 'Trebuchet MS', Helvetica, sans-serif; color: var(--ink); -webkit-font-smoothing: auto; }
 a { color: inherit; text-decoration: none; }
+strong { font-weight: 700; }
 
 /* --- headings --- */
 .part { break-before: page; }
-.part__eyebrow { font: 600 8.5pt/1.3 ui-sans-serif, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
-h1 { font: 650 19pt/1.2 ui-sans-serif, system-ui, sans-serif; letter-spacing: -.01em; margin: 2pt 0 8pt; }
-h2, h3 { font-family: ui-sans-serif, system-ui, sans-serif; line-height: 1.25; break-after: avoid; }
-h2 { font-size: 13pt; font-weight: 650; margin: 13pt 0 4pt; }
-h3 { font-size: 11pt; font-weight: 650; margin: 11pt 0 3pt; }
+.pill { display: inline-block; font: 11pt/1.2 var(--round); background: var(--lilac); border-radius: 99pt; padding: 3pt 12pt; }
+.pill--key { background: var(--mint); }
+.pill--exam { background: var(--rose); }
+.pill--day { background: var(--sun); font-size: 15pt; padding: 5pt 16pt; }
+h1 { font: 25pt/1.15 var(--round); font-weight: 400; letter-spacing: 0; margin: 8pt 0 12pt; }
+h2, h3 { font-family: var(--round); font-weight: 400; line-height: 1.25; break-after: avoid; }
+h2 { font-size: 16pt; margin: 18pt 0 7pt; }
+h3 { font-size: 13.5pt; margin: 20pt 0 6pt; padding-bottom: 3pt; border-bottom: 2pt dotted var(--border-strong); }
 
-/* --- text --- */
+/* --- reading pages --- */
 .sub { display: block; padding: 0; }
-p { margin: 0 0 5pt; orphans: 2; widows: 2; }
-.sub > p, .sub > ul, .sub > ol { max-width: none; margin: 0 0 5pt; }
-ul, ol { margin: 0 0 5pt; padding-left: 16pt; }
-li { margin-bottom: 2pt; }
-pre { font: 8.8pt/1.35 ui-monospace, Menlo, Consolas, monospace; background: none; color: inherit; border: 1px solid var(--border); border-radius: 3pt; padding: 5pt 7pt; margin: 3pt 0 6pt; white-space: pre-wrap; break-inside: avoid; }
+p { margin: 0 0 8pt; orphans: 2; widows: 2; }
+.sub > p, .sub > ul, .sub > ol { max-width: none; margin: 0 0 8pt; }
+ul, ol { margin: 0 0 8pt; padding-left: 19pt; }
+li { margin-bottom: 4pt; }
+sub, sup { font-size: .72em; line-height: 0; }
+pre { font: 10pt/1.45 Menlo, Consolas, monospace; background: #f6f6f4; color: inherit; border: 0; border-radius: 9pt; padding: 9pt 12pt; margin: 5pt 0 10pt; white-space: pre-wrap; break-inside: avoid; }
 code { font: inherit; background: none; padding: 0; }
-.callout { background: none; border: 0; border-left: 2pt solid var(--border-strong); border-radius: 0; padding: 0 0 0 8pt; margin: 5pt 0 7pt; font-size: 9.8pt; break-inside: avoid; display: block; }
-.callout p { margin: 0 0 3pt; max-width: none; }
+.bigidea { background: var(--sun); border-radius: 16pt; padding: 11pt 15pt; margin: 4pt 0 12pt; font-size: 12.5pt; line-height: 1.5; break-inside: avoid; }
+.bigidea p { margin: 0; }
+.callout { background: var(--sky); border: 0; border-radius: 12pt; padding: 9pt 13pt; margin: 8pt 0 11pt; font-size: 10.8pt; line-height: 1.48; break-inside: avoid; display: block; }
+.callout p { margin: 0 0 4pt; max-width: none; }
+.callout p:last-child { margin-bottom: 0; }
 
 /* --- tables --- */
-.tablewrap { overflow: visible; margin: 3pt 0 7pt; border: 0; border-radius: 0; }
-table { width: 100%; border-collapse: collapse; font-size: 9.3pt; line-height: 1.3; }
+.tablewrap { overflow: visible; margin: 5pt 0 11pt; border: 0; border-radius: 0; }
+table { width: 100%; border-collapse: collapse; font-size: 10.3pt; line-height: 1.38; }
 tr { break-inside: avoid; }
-th, td { padding: 3pt 5pt; border: 1px solid var(--border); text-align: left; vertical-align: top; background: none; color: inherit; }
-th { font-family: ui-sans-serif, system-ui, sans-serif; font-weight: 650; }
+th, td { padding: 5pt 7pt; border: 1px solid var(--border); text-align: left; vertical-align: top; background: none; color: inherit; }
+th { font: 10.3pt/1.3 var(--round); font-weight: 400; background: #f4f4f2; }
 
-/* --- questions: no boxes, so they sit like a problem set --- */
-.pq { display: grid; grid-template-columns: 38pt minmax(0, 1fr); margin: 0 0 6pt; break-inside: avoid; }
-.pq__tag, .pa__tag { font: 650 8.8pt/1.6 ui-sans-serif, system-ui, sans-serif; }
+/* --- checklists --- */
+.tick { display: inline-block; width: 12pt; height: 12pt; border: 1.6pt solid var(--ink); border-radius: 3.5pt; vertical-align: -2pt; margin-right: 5pt; background: #fff; }
+.list { list-style: none; padding: 0; margin: 0; }
+.list li { display: flex; gap: 8pt; align-items: baseline; margin: 0 0 6pt; }
+.list .list__t { flex: 1; }
+.list .list__p { font-size: 10.5pt; color: var(--ink-soft); white-space: nowrap; }
+.card { border: 2pt solid var(--ink); border-radius: 16pt; padding: 11pt 15pt; margin: 0 0 13pt; break-inside: avoid; }
+.card__t { font: 13pt/1.25 var(--round); margin-bottom: 8pt; }
+.card__hours { font: 10.5pt/1.2 'Avenir Next', sans-serif; color: var(--ink-soft); margin-left: 5pt; }
+.todo { background: #fafaf8; border: 1.6pt dashed var(--border-strong); border-radius: 14pt; padding: 10pt 14pt; margin: 0 0 13pt; break-inside: avoid; }
+.todo .card__t { font-size: 12pt; margin-bottom: 7pt; }
+.score { display: flex; justify-content: flex-end; align-items: center; gap: 7pt; font: 12pt/1 var(--round); margin-top: 16pt; }
+.score__blank { display: inline-block; width: 42pt; height: 22pt; border: 2pt solid var(--ink); border-radius: 8pt; }
+
+/* --- worksheet pages --- */
+.sub--q { break-before: page; }
+.band { display: flex; align-items: baseline; gap: 9pt; border-radius: 13pt; padding: 8pt 15pt; margin: 0 0 13pt; }
+.band__big { font: 18pt/1.2 var(--round); }
+.band__small { font: 10.5pt/1.2 'Avenir Next', sans-serif; color: var(--ink-soft); }
+.band--warm { background: var(--sun); }
+.band--drill { background: var(--sky); }
+.band--challenge { background: var(--rose); }
+.pq { border: 1.6pt solid var(--ink); border-radius: 13pt; padding: 9pt 13pt 12pt; margin: 0 0 12pt; break-inside: avoid; }
+.pq__top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5pt; }
+.pq__tag { font: 11pt/1.2 var(--round); background: var(--ink); color: #fff; border-radius: 99pt; padding: 2.5pt 10pt; }
+.pq__marks { font-size: 9.5pt; color: var(--ink-soft); display: flex; gap: 11pt; }
+.pq__marks .tick { width: 10pt; height: 10pt; border-width: 1.3pt; vertical-align: -1.5pt; margin-right: 3pt; }
+.pq__body { line-height: 1.5; }
 .pq__body p:last-child { margin-bottom: 0; }
-.pq__body pre { margin-top: 3pt; }
-.pa { display: grid; grid-template-columns: 38pt minmax(0, 1fr); margin: 0 0 5pt; font-size: 9.8pt; line-height: 1.38; }
+.pq__body pre { margin: 6pt 0 2pt; }
+.ruled { margin-top: 4pt; }
+.ruled div { height: 23pt; border-bottom: 1.1pt solid #a9a9a9; }
+.sub--q { break-before: auto; border-top: 0; margin-top: 13pt; padding: 0; }
+.sub--start { break-before: page; margin-top: 0; }
+.ex { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.scratch { margin-top: 9pt; border: 1.2pt dashed #8d8d8d; border-radius: 10pt; position: relative; }
+.scratch span { position: absolute; top: 5pt; left: 9pt; font: 8.5pt/1 var(--hand); color: #666; }
+.timer { display: flex; gap: 16pt; font: 11pt/1 var(--round); margin: 4pt 0 14pt; }
+.timer i { display: inline-block; width: 64pt; border-bottom: 1.4pt solid var(--ink); margin-left: 5pt; }
+
+/* --- answer keys: roomy, with nothing to fill in --- */
+.keynote { font: 10.5pt/1.4 var(--hand); color: var(--ink-soft); margin-bottom: 8pt; }
+.pa { display: grid; grid-template-columns: 58pt minmax(0, 1fr); gap: 0 5pt; padding: 7pt 0; border-bottom: 1pt dotted var(--border-strong); break-inside: avoid; line-height: 1.48; font-size: 10.8pt; }
+.pa__tag { font: 10.5pt/1.5 var(--round); }
+.part--key h2 { display: inline-block; font-size: 13.5pt; background: var(--mint); border-radius: 9pt; padding: 3pt 12pt; margin: 14pt 0 3pt; }
 
 /* --- pictures --- */
-.pic { margin: 6pt 0 8pt; break-inside: avoid; }
-.pic__draw { display: flex; flex-wrap: wrap; gap: 8pt 14pt; justify-content: center; align-items: flex-start; }
+.pic { margin: 9pt 0 12pt; padding: 10pt 12pt; border: 1.4pt solid var(--border); border-radius: 14pt; break-inside: avoid; }
+.pic__draw { display: flex; flex-wrap: wrap; gap: 10pt 14pt; justify-content: center; align-items: flex-start; }
 .pic__draw svg { display: block; height: auto; max-width: 100% !important; min-width: 0; margin: 0 auto !important; }
 .pic__panel { max-width: 100%; }
-.pic__label, .pic__note { font: 8.8pt/1.3 ui-sans-serif, system-ui, sans-serif; text-align: center; margin-bottom: 3pt; }
-.pic__note { flex: 1 0 100%; }
-.pic figcaption, .pic__cap { font: italic 9pt/1.3 Georgia, serif; text-align: center; margin-top: 3pt; color: var(--ink-soft); }
+.pic__label, .pic__note { font-size: 10pt; line-height: 1.35; text-align: center; margin-bottom: 4pt; }
+.pic__note { flex: 1 0 100%; margin: 3pt 0 0; }
+.pic figcaption { font: 10pt/1.3 var(--hand); text-align: center; margin-top: 5pt; color: var(--ink-soft); }
 /* Faded edges would vanish on paper; solid edges and light fills need more weight. */
 .g-edge.faint { opacity: 1; }
 .g-sub { fill: var(--ink); paint-order: stroke; stroke: #fff; stroke-width: 3.5px; stroke-linejoin: round; }
@@ -69,13 +119,32 @@ th { font-family: ui-sans-serif, system-ui, sans-serif; font-weight: 650; }
 .g-node.current rect { fill: var(--accent); }
 .g-node.source rect, .g-node.frontier rect { fill: #fff; }
 
-/* --- contents --- */
-.front h1 { font-size: 22pt; margin-bottom: 2pt; }
-.front__lead { font: 10pt/1.35 ui-sans-serif, system-ui, sans-serif; color: var(--ink-soft); margin-bottom: 8pt; }
-.toc { font: 9.6pt/1.3 ui-sans-serif, system-ui, sans-serif; margin-bottom: 10pt; }
-.toc th, .toc td { border: 0; border-bottom: 1px solid var(--border); padding: 1.6pt 4pt; }
-.toc .toc__day td { font-weight: 650; border-bottom: 1px solid var(--border-strong); padding-top: 5pt; }
-.toc .num { text-align: right; width: 42pt; font-variant-numeric: tabular-nums; }
-.toc__hours { font-weight: 400; color: var(--ink-soft); }
-.front .sub { font-size: 9.4pt; line-height: 1.32; }
-.front h2 { margin-top: 8pt; }
+/* --- cover and day pages --- */
+.cover h1 { font-size: 34pt; margin: 2pt 0 4pt; }
+.cover__sub { font: 13pt/1.3 var(--hand); color: var(--ink-soft); margin-bottom: 11pt; }
+.cover__name { display: flex; gap: 8pt; font: 12pt/1 var(--round); margin-bottom: 15pt; }
+.cover__name i { flex: 1; border-bottom: 1.5pt solid var(--ink); }
+.cover .card { padding: 8pt 14pt; margin-bottom: 9pt; }
+.cover .card__t { margin-bottom: 6pt; }
+.cover .list li { margin-bottom: 3pt; font-size: 10.8pt; }
+.legend { display: flex; flex-wrap: wrap; gap: 5pt 16pt; font-size: 10.5pt; margin-top: 8pt; }
+.day h1 { margin-top: 14pt; }
+.day .card { margin-top: 12pt; }
+.day .list li { font-size: 12.5pt; margin-bottom: 11pt; }
+.day .list .tick { width: 15pt; height: 15pt; vertical-align: -3pt; }
+
+/* --- walk-throughs: the box that solves a new problem with you --- */
+.ex { border: 2.2pt solid var(--ink); border-radius: 16pt; padding: 12pt 15pt 13pt; margin: 15pt 0 17pt; background: #fff; }
+.ex__top { break-after: avoid; margin-bottom: 7pt; }
+.ex__tag { display: inline-block; font: 10pt/1.2 var(--hand); background: var(--mint); border-radius: 99pt; padding: 3pt 11pt; }
+.ex h4 { font: 14pt/1.25 var(--round); font-weight: 400; margin: 6pt 0 0; }
+.ex__setup { break-after: avoid; margin-bottom: 9pt; }
+.exsteps { list-style: none; padding: 0; margin: 7pt 0 9pt; }
+.exstep { display: flex; gap: 9pt; margin: 0 0 8pt; break-inside: avoid; }
+.exstep__n { flex: 0 0 18pt; height: 18pt; border-radius: 50%; background: var(--ink); color: #fff; font: 10pt/18pt var(--round); text-align: center; }
+.step__why { font-size: 10.6pt; line-height: 1.42; color: var(--ink-soft); margin-top: 1pt; }
+.ex .step__why::before { content: 'Why: '; font-weight: 700; }
+.ex__notice { background: var(--sun); border-radius: 11pt; padding: 8pt 12pt; font-size: 11pt; line-height: 1.45; break-inside: avoid; }
+.ex .pic { border: 0; padding: 0; margin: 4pt 0 9pt; }
+.ex .tablewrap { margin: 7pt 0 11pt; }
+.pa__why { margin-top: 4pt; padding: 5pt 9pt; background: #f4f4f2; border-radius: 8pt; font-size: 10.4pt; line-height: 1.42; }

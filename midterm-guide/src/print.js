@@ -46,18 +46,63 @@
     uf: 'The filled node is the representative. Arrows point toward it.',
   };
 
-  /* Drawn at 0.8 of screen size, so small graphs do not fill the page. */
+  /* Drawn a little under screen size, so small graphs do not fill the page. */
   function sized(drawing) {
     const box = document.createElement('div');
     box.innerHTML = drawing;
     const s = box.firstElementChild;
-    s.style.width = `${Math.round(s.viewBox.baseVal.width * 0.8)}px`;
+    s.style.width = `${Math.round(s.viewBox.baseVal.width * 0.9)}px`;
     return box.innerHTML;
   }
 
+  /* Pictures for the worksheet's own walk-throughs, drawn the same way as the rest. */
+  const DRAWN = {
+    /* Rows by depth, with tree edges solid and every other edge dashed. */
+    tree(spec) {
+      const g = C.graph(spec.edges);
+      const run = spec.mode === 'bfs' ? C.bfs(g, spec.start) : C.dfs(g, spec.start);
+      const lay = treeLayout(g, run.tree, spec.start, spec.mode === 'bfs' ? 'L' : 'd');
+      const inTree = new Set(run.tree.map(([a, b]) => C.ekey(a, b)));
+      const nodes = g.nodes.map((v) => ({ id: v, x: lay.pos[v].x, y: lay.pos[v].y, cls: v === spec.start ? 'current' : '' }));
+      const edges = g.edges.map((e) => ({ a: e.a, b: e.b, cls: inTree.has(C.ekey(e.a, e.b)) ? 'tree' : 'nontree' }));
+      return draw({ w: lay.w, h: lay.h, nodes, edges, extra: lay.extra, free: true });
+    },
+    /* Fixed positions, as for weighted graphs. Named edges are drawn thick. */
+    free(spec) {
+      const g = C.graph(spec.edges, { directed: !!spec.directed });
+      const thick = new Set(spec.thick || []);
+      const nodes = g.nodes.map((v) => ({ id: v, x: spec.pos[v][0], y: spec.pos[v][1], sub: spec.sub ? spec.sub[v] : undefined }));
+      const edges = g.edges.map((e) => ({ a: e.a, b: e.b, w: e.w, arrow: !!spec.directed, cls: thick.has(`${e.a}${spec.directed ? '>' : '-'}${e.b}`) ? 'tree' : '' }));
+      return draw({ w: spec.w, h: spec.h, nodes, edges, free: true });
+    },
+    /* Left to right in the given order, so forward edges arc over the top. */
+    line(spec) {
+      const g = C.graph(spec.edges, { directed: true });
+      const gap = 92;
+      const x = Object.fromEntries(spec.order.map((n, i) => [n, 44 + i * gap]));
+      const nodes = spec.order.map((n) => ({ id: n, x: x[n], y: 130 }));
+      const edges = g.edges.map((e) => {
+        const dist = spec.order.indexOf(e.b) - spec.order.indexOf(e.a);
+        return { a: e.a, b: e.b, arrow: true, bend: dist === 1 ? 0 : -(18 + dist * gap * 0.2) };
+      });
+      return draw({ w: 88 + gap * (spec.order.length - 1), h: 170, nodes, edges, free: true });
+    },
+  };
+
   document.querySelectorAll('.pic').forEach((fig) => {
-    const conf = JSON.parse(fig.dataset.conf);
     const slot = fig.querySelector('.pic__draw');
+    if (fig.dataset.drawn) {
+      try {
+        const spec = JSON.parse(fig.dataset.drawn);
+        const box = document.createElement('div');
+        box.innerHTML = DRAWN[spec.kind](spec);
+        slot.innerHTML = `<div class="pic__panel">${sized(box.querySelector('svg').outerHTML)}</div>`;
+      } catch (e) {
+        slot.textContent = `PICTURE FAILED: ${fig.dataset.drawn}: ${e.message}`;
+      }
+      return;
+    }
+    const conf = JSON.parse(fig.dataset.conf);
     try {
       const host = mount(conf);
       const panels = STATES[conf.w] ? STATES[conf.w](host) : [panel('', svg(toStep(host)))];
